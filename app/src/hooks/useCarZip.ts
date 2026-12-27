@@ -77,18 +77,68 @@ export function useCarZip() {
     coding = type === "Кодировка";
   const service = ["Ремонт", "Обслуживание"].includes(type);
   const { valid, openDoc, removeDocs, uploadDocument } = documentsFor(user);
+  const [libraryProgress, setLibraryProgress] = useState("");
+  const library = d.documents ?? [];
+  async function uploadBatch(batch: File[], standalone = false) {
+    const docs: Doc[] = [];
+    try {
+      for (const file of batch) {
+        if (standalone)
+          setLibraryProgress(
+            "Загружаю " + (docs.length + 1) + " из " + batch.length + "…",
+          );
+        docs.push(await uploadDocument(file, standalone));
+      }
+      return docs;
+    } catch (error) {
+      await removeDocs(docs, rows, library);
+      throw error;
+    }
+  }
+  async function addDocuments(batch: File[]) {
+    if (busy || uploading || libraryProgress || !batch.length) return false;
+    try {
+      const docs = await uploadBatch(batch, true);
+      setLibraryProgress("Сохраняю…");
+      return await save({ ...d, documents: [...docs, ...library] });
+    } catch (error) {
+      alert(String(error));
+      return false;
+    } finally {
+      setLibraryProgress("");
+    }
+  }
+  async function deleteDocument(doc: Doc) {
+    if (busy || libraryProgress) return;
+    const linked = rows.some((r) =>
+      r.order?.docs.some((v) => v.path === doc.path),
+    );
+    if (
+      !confirm(
+        (linked
+          ? "Убрать из личных файлов? В заказ-наряде документ останется."
+          : "Удалить файл без возможности восстановления?") +
+          "\n" +
+          doc.name,
+      )
+    )
+      return;
+    const next = library.filter((v) => v.path !== doc.path);
+    if (await save({ ...d, documents: next }))
+      await removeDocs([doc], rows, next);
+  }
   async function deleteRow(r: Entry) {
     if (
       !confirm(
         r.order?.docs.length
-          ? "Удалить запись вместе с прикреплёнными документами?"
+          ? "Удалить запись и вложения? Файлы, сохранённые отдельно, останутся."
           : "Удалить запись «" + r.title + "»?",
       )
     )
       return;
     const rest = rows.filter((v) => v.id !== r.id);
     if (await save({ ...d, rows: rest }))
-      await removeDocs(r.order?.docs || [], rest);
+      await removeDocs(r.order?.docs || [], rest, library);
   }
   function record(r?: Entry, k = kinds[0]) {
     attach([]);
@@ -152,17 +202,9 @@ export function useCarZip() {
       !s("note")
     )
       return alert("Укажи повод обращения, сумму или прикрепи заказ-наряд.");
-    const added: Doc[] = [];
     transfer(true);
     try {
-      if (service) {
-        try {
-          for (const file of files) added.push(await uploadDocument(file));
-        } catch (error) {
-          await removeDocs(added, rows);
-          throw error;
-        }
-      }
+      const added = service ? await uploadBatch(files) : [];
       const r: Entry = {
         id: edit?.id || crypto.randomUUID(),
         title: title || type,
@@ -212,7 +254,7 @@ export function useCarZip() {
           rows: next,
         })
       ) {
-        await removeDocs(edit?.order?.docs || [], next);
+        await removeDocs(edit?.order?.docs || [], next, library);
         if (page === 1) {
           choose("Все");
           query("");
@@ -251,6 +293,10 @@ export function useCarZip() {
   }
   return {
     ...summary,
+    library,
+    libraryProgress,
+    addDocuments,
+    deleteDocument,
     notice,
     changesVersion,
     cover,

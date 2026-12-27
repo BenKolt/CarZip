@@ -1,6 +1,6 @@
 import { PhotoUpload } from "./PhotoUpload";
 
-import { type Entry } from "../domain/types";
+import { type Doc, type Entry } from "../domain/types";
 import { today, validChange, kinds } from "../domain/garage";
 import { db } from "../services/supabase";
 import { Updates } from "./Updates";
@@ -10,6 +10,12 @@ export function Preferences(
   props: Pick<AppModel, "d" | "show" | "save" | "valid" | "upload">,
 ) {
   const { d, show, save, valid, upload } = props;
+  const validDoc = (doc: Doc) =>
+    doc &&
+    valid(doc.path) &&
+    typeof doc.name === "string" &&
+    (doc.size === undefined || Number.isFinite(doc.size)) &&
+    (doc.added === undefined || typeof doc.added === "string");
   return (
     <>
       <button className="yellow" onClick={() => show("Цены и владение")}>
@@ -45,6 +51,9 @@ export function Preferences(
               const v = JSON.parse(await e.target.files![0].text());
               if (
                 !Number.isInteger(v.km) ||
+                (v.documents !== undefined &&
+                  (!Array.isArray(v.documents) ||
+                    !v.documents.every(validDoc))) ||
                 !Number.isInteger(v.target) ||
                 typeof v.task !== "string" ||
                 !v.photos.every((s: string) =>
@@ -64,9 +73,7 @@ export function Preferences(
                           [r.order.costs.labor, r.order.costs.parts].every(
                             (v) => Number.isFinite(v) && v >= 0,
                           )) &&
-                        r.order.docs.every(
-                          (d) => valid(d.path) && typeof d.name === "string",
-                        ))) &&
+                        r.order.docs.every(validDoc))) &&
                     kinds.includes(r.type) &&
                     [r.sum, r.km, r.litres].every(Number.isFinite) &&
                     [r.date, r.title, r.note, r.id].every(

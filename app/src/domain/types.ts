@@ -1,4 +1,4 @@
-export type Doc = { path: string; name: string };
+export type Doc = { path: string; name: string; size?: number; added?: string };
 export type Entry = {
   change?: Change;
   grade?: string;
@@ -37,6 +37,7 @@ export type Wish = {
   image: string;
 };
 export type Extra = {
+  documents?: Doc[];
   targetStart?: number;
   prices?: Record<string, number>;
   items?: Item[];

@@ -12,7 +12,8 @@ async function check() {
       serviceWorkers: "block",
     });
     p.setDefaultTimeout(7500);
-    const errors = [];
+    const errors = [],
+      deletes = [];
     p.on("pageerror", (err) => errors.push(err.message));
     const id = "11111111-1111-1111-1111-111111111111";
     const session = {
@@ -80,6 +81,32 @@ async function check() {
         return r.fulfill({ json: { Key: "ok" } });
       }
       if (
+        url.pathname.startsWith(
+          "/storage/v1/object/carzip-files/" + id + "/files/",
+        ) &&
+        q.method() === "POST"
+      ) {
+        uploads++;
+        return r.fulfill({ json: { Key: "ok" } });
+      }
+      if (
+        url.pathname.startsWith(
+          "/storage/v1/object/carzip-files/" + id + "/files/",
+        ) &&
+        q.method() === "GET"
+      )
+        return r.fulfill({
+          body: "office-test",
+          contentType: "application/octet-stream",
+        });
+      if (
+        url.pathname === "/storage/v1/object/carzip-files" &&
+        q.method() === "DELETE"
+      ) {
+        deletes.push(...q.postDataJSON().prefixes);
+        return r.fulfill({ json: [] });
+      }
+      if (
         url.pathname === "/rest/v1/garage" &&
         url.searchParams.get("id") === "eq." + id
       ) {
@@ -137,7 +164,11 @@ async function check() {
       initial,
     );
     const setFile = async (name, mimeType, buffer) =>
-      p.setInputFiles("article input[type=file]", { name, mimeType, buffer });
+      p.setInputFiles("article .nativePicker input", {
+        name,
+        mimeType,
+        buffer,
+      });
     const openOrder = async () => {
       await click(".alpineShortcuts button:last-child");
       await p.waitForSelector(".orderSheet");
@@ -154,6 +185,11 @@ async function check() {
       await p.evaluate(() => new Date().toLocaleDateString("sv-SE")),
     );
     assert.equal(await field("sum").isVisible(), true);
+    assert.equal(await p.locator(".intake input[accept]").isVisible(), false);
+    assert.equal(
+      await p.locator(".nativePicker input").getAttribute("accept"),
+      null,
+    );
     for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: width < 360 ? 568 : 844 });
       assert.equal(
@@ -165,14 +201,14 @@ async function check() {
       );
     }
     await p.setViewportSize({ width: 390, height: 844 });
-    await setFile("no.txt", "text/plain", Buffer.from("skip"));
+    await setFile("no.html", "text/html", Buffer.from("skip"));
     await p.waitForSelector(".intake [role=alert]");
     assert.equal(await p.locator(".paper").count(), 0);
     await fill("title", "Течь");
     await click(".orderDetails button");
     await fill("cause", "Патрубок");
     await fill("km", "119900");
-    await click(".pasteButton");
+    await click(".pasteButton[aria-expanded]");
     await p.fill(
       ".scan textarea",
       "Заказ-наряд № 123\nСТО Гараж\nПробег 159 500 км\nЗамена патрубка\nИтого 1500,50",
@@ -248,6 +284,100 @@ async function check() {
     await p.keyboard.press("Escape");
     assert.equal(await field("title").inputValue(), "Черновик");
     await closeOrder();
+
+    const gotoTab = async (label) =>
+      p.locator("nav").getByText(label, { exact: true }).click();
+    await gotoTab("Файлы");
+    await p.waitForSelector(".fileCard");
+    assert.equal(await p.locator(".fileCard").count(), 1);
+    const openPicker = async (selector) => {
+      const [picker] = await Promise.all([
+        p.waitForEvent("filechooser"),
+        p.locator(selector).click(),
+      ]);
+      assert.ok(picker.isMultiple());
+      return picker;
+    };
+    const picker = await openPicker(".fileDrop .nativePicker");
+    await picker.setFiles([
+      { name: "Полис ОСАГО.pdf", mimeType: "application/pdf", buffer: pdf },
+      {
+        name: "Работы.docx",
+        mimeType: "application/octet-stream",
+        buffer: Buffer.from("office-test"),
+      },
+    ]);
+    await p.waitForFunction(
+      () => document.querySelectorAll(".fileCard").length === 3,
+    );
+    assert.equal(uploads, 3);
+    const doc = record.payload.documents[1];
+    assert.ok(doc.path.startsWith(id + "/files/"));
+    assert.equal(doc.name, "Работы.docx");
+    await p.reload();
+    await p.waitForSelector(".fileMain");
+    assert.equal(await p.locator(".fileCard").count(), 3);
+    for (const width of [320, 375, 390, 430, 768, 840, 841, 1024, 1121, 1440]) {
+      await p.setViewportSize({ width, height: 844 });
+      const overflow = await p.evaluate(
+        () =>
+          document.body.scrollWidth > innerWidth ||
+          [...document.querySelectorAll("nav button,.fileCard")].some(
+            (el) => el.scrollWidth > el.clientWidth + 1,
+          ),
+      );
+      assert.equal(overflow, false, "Navigation or file overflow at " + width);
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.fill(".fileCabinet input[type=search]", "работы.docx");
+    assert.equal(await p.locator(".fileCard").count(), 1);
+    const [download] = await Promise.all([
+      p.waitForEvent("download"),
+      click(".fileAction"),
+    ]);
+    assert.equal(download.suggestedFilename(), doc.name);
+    await gotoTab("Обзор");
+    await openOrder();
+    await fill("title", "Проверка вложений");
+    await p.selectOption(".libraryPick select", doc.path);
+    const orderPicker = await openPicker(".intake .nativePicker");
+    await orderPicker.setFiles([
+      {
+        name: "Счёт.xlsx",
+        mimeType:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        buffer: Buffer.from("test"),
+      },
+    ]);
+    assert.equal(await p.locator(".paper").count(), 2);
+    assert.equal(await p.locator(".scan .spinning").count(), 0);
+    await save();
+    assert.equal(uploads, 4);
+    assert.equal(record.payload.rows[0].order.docs[0].path, doc.path);
+    await gotoTab("Файлы");
+    await p.waitForSelector(".fileCard");
+    assert.equal(await p.locator(".fileCard").count(), 4);
+    await p
+      .locator(".fileCard")
+      .filter({ hasText: "Работы.docx" })
+      .locator(".linkedOrder")
+      .click();
+    await click(".paper [aria-label='Убрать документ']");
+    await save();
+    assert.deepEqual(deletes, []);
+    assert.equal(record.payload.documents.length, 2);
+    p.once("dialog", (d) => d.accept());
+    await p
+      .locator(".fileCard")
+      .filter({ hasText: "Работы.docx" })
+      .locator(".removeFile")
+      .click();
+    await p.waitForFunction(
+      () => document.querySelectorAll(".fileCard").length === 3,
+    );
+    await p.waitForTimeout(100);
+    assert.deepEqual(deletes, [doc.path]);
+    assert.equal(record.payload.documents.length, 1);
     await p.locator("nav").getByText("Логи").click();
     await p.setInputFiles(".page4 input[type=file]", {
       name: "test.csv",
@@ -276,13 +406,13 @@ async function check() {
     );
     assert.match(message, /Не удалось сохранить/);
     assert.deepEqual(newer, record);
-    assert.equal(writes, 5);
+    assert.equal(writes, 9);
     await p.reload();
     await click(".circle");
     assert.deepEqual(await backup(), record.payload);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS session, zero startup writes, JSON backup, fuel, documents, CSV, revision conflict",
+      "PASS session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict",
     );
   } finally {
     await browser.close();

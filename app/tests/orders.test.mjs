@@ -1,3 +1,4 @@
+import { fileIssue } from "../src/domain/files.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -6,7 +7,6 @@ import {
   parseOrder,
   initialOrder,
   mergeOrder,
-  fileIssue,
   isOrder,
 } from "../src/domain/orders.ts";
 

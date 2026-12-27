@@ -134,15 +134,3 @@ export function mergeOrder(
   return { fields, keys };
 }
 export const isOrder = (r: Entry) => Boolean(r.order);
-export const orderFileTypes = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "application/pdf",
-];
-export function fileIssue(f: File) {
-  if (!orderFileTypes.includes(f.type))
-    return "Подойдут PDF, JPG, PNG или WebP.";
-  if (!f.size || f.size > 10485760) return "Выбери непустой файл до 10 МБ.";
-  return "";
-}

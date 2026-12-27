@@ -9,11 +9,12 @@ import {
   Images,
   Activity,
   SlidersHorizontal,
+  FolderOpen,
   CalendarDays,
 } from "lucide-react";
 
 export const pageFromHash = () =>
-  /^#tab[1-5]$/.test(location.hash) ? Number(location.hash.slice(-1)) : 0;
+  /^#tab[1-6]$/.test(location.hash) ? Number(location.hash.slice(-1)) : 0;
 export const tabs = [
     "Обзор",
     "Бортжурнал",
@@ -21,9 +22,18 @@ export const tabs = [
     "Галерея",
     "Диагностика",
     "Доработки",
+    "Файлы",
   ],
-  icons = [House, BookOpen, Coins, Images, Activity, List],
-  navLabels = ["Обзор", "Журнал", "Финансы", "Галерея", "Логи", "Доработки"];
+  icons = [House, BookOpen, Coins, Images, Activity, List, FolderOpen],
+  navLabels = [
+    "Обзор",
+    "Журнал",
+    "Финансы",
+    "Галерея",
+    "Логи",
+    "Доработки",
+    "Файлы",
+  ];
 export const marks = [
   Fuel,
   Wrench,

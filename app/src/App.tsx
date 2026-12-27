@@ -1,3 +1,4 @@
+import { Files } from "./pages/Files";
 import { PhotoUpload } from "./components/PhotoUpload";
 import { motion } from "framer-motion";
 import { Check, Plus } from "lucide-react";
@@ -44,6 +45,11 @@ export function App() {
           Сохранено
         </div>
       )}
+      {app.libraryProgress && (
+        <div role="status" className="fileBusy">
+          <span>{app.libraryProgress}</span>
+        </div>
+      )}
       <Header {...app} />
       <motion.main
         key={page}
@@ -73,6 +79,7 @@ export function App() {
             {page === 5 && (
               <Modifications key={changesVersion} rows={mods} record={record} />
             )}
+            {page === 6 && <Files {...app} />}
             {page === 1 && <Journal {...app} />}
             {page === 2 && <Finance {...app} />}
             {page === 3 && <Gallery {...app} />}

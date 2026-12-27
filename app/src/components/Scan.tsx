@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ScanLine,
+  FolderOpen,
+  Camera,
   ClipboardPaste,
   FileText,
   X,
-  ChevronDown,
   LoaderCircle,
   Paperclip,
   Undo2,
 } from "lucide-react";
-import { fileIssue, orderFileTypes } from "../domain/orders";
+import { prepareFiles, canRead, fileExtension } from "../domain/files";
 import { readOrder } from "../services/readOrder";
 import type { AppModel } from "../hooks/useCarZip";
 
 type Props = Pick<
   AppModel,
-  "files" | "attach" | "kept" | "keep" | "openDoc"
+  "library" | "files" | "attach" | "kept" | "keep" | "openDoc"
 > & {
   apply: (text: string) => string;
   undo: (() => void) | undefined;
@@ -26,7 +26,8 @@ type Props = Pick<
 function FileIcon({ file }: { file: File }) {
   const [url, set] = useState("");
   useEffect(() => {
-    if (!file.type.startsWith("image/")) return;
+    if (!file.type.startsWith("image/") || !canRead(fileExtension(file)))
+      return;
     const u = URL.createObjectURL(file);
     set(u);
     return () => URL.revokeObjectURL(u);
@@ -35,6 +36,7 @@ function FileIcon({ file }: { file: File }) {
 }
 
 export function Scan({
+  library,
   files,
   attach,
   kept,
@@ -52,7 +54,10 @@ export function Scan({
   const [dragging, drag] = useState(false);
   const [paste, setPaste] = useState(false);
   const [source, setSource] = useState<File>();
-  const input = useRef<HTMLInputElement>(null);
+  const photos = useRef<HTMLInputElement>(null);
+  const available = library.filter(
+    (doc) => !kept.some((d) => d.path === doc.path),
+  );
   const active = useRef<AbortController | null>(null);
   const latest = useRef(apply);
   latest.current = apply;
@@ -111,32 +116,19 @@ export function Scan({
   }
   function add(batch: File[]) {
     if (disabled) return;
-    const valid: File[] = [];
-    const errors: string[] = [];
-    for (const f of batch) {
-      const error = fileIssue(f);
-      if (error) {
-        errors.push(f.name + " — " + error);
-        continue;
-      }
-      if (
-        [...files, ...valid].some(
-          (v) =>
-            v.name === f.name &&
-            v.size === f.size &&
-            v.lastModified === f.lastModified,
-        )
-      ) {
-        errors.push(f.name + " уже прикреплён.");
-        continue;
-      }
-      valid.push(f);
-    }
+    const { files: valid, errors } = prepareFiles(batch, files);
     warn(errors.join(" "));
     if (!valid.length) return;
     markDirty();
     attach([...files, ...valid]);
-    if (!files.length && !active.current && !raw) void scan(valid[0]);
+    const first = valid.find((f) => canRead(fileExtension(f)));
+    if (
+      first &&
+      !files.some((f) => canRead(fileExtension(f))) &&
+      !active.current &&
+      !raw
+    )
+      void scan(first);
   }
   function remove(file: File) {
     if (source === file) {
@@ -165,37 +157,39 @@ export function Scan({
         add(Array.from(e.dataTransfer.files));
       }}
     >
-      <input
-        type="file"
-        hidden
-        ref={input}
-        accept={orderFileTypes.join(",")}
-        multiple
-        onChange={(e) => {
-          add(Array.from(e.target.files || []));
-          e.target.value = "";
-        }}
-      />
       <div className="importActions">
+        <label className="fileButton nativePicker">
+          <FolderOpen size={22} />
+          <span>{dragging ? "Отпусти файл" : "Выбрать файл"}</span>
+          <input
+            type="file"
+            multiple
+            aria-label="Выбрать файл"
+            disabled={disabled}
+            onChange={(e) => {
+              add(Array.from(e.target.files || []));
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <input
+          type="file"
+          hidden
+          ref={photos}
+          accept="image/*"
+          multiple
+          onChange={(e) => {
+            add(Array.from(e.target.files || []));
+            e.target.value = "";
+          }}
+        />
         <button
           type="button"
-          className="fileButton"
-          onClick={() => input.current?.click()}
-          title="Прикрепить фото или PDF до 10 МБ каждый"
+          className="pasteButton"
+          onClick={() => photos.current?.click()}
         >
-          <ScanLine size={24} />
-          <span>
-            {dragging
-              ? "Отпусти файл"
-              : files.length || kept.length
-                ? "Ещё файл"
-                : "Фото или PDF"}
-            <small>
-              {files.length || kept.length
-                ? "До 10 МБ на файл"
-                : "Автозаполнение"}
-            </small>
-          </span>
+          <Camera size={19} />
+          Фото
         </button>
         <button
           type="button"
@@ -212,10 +206,36 @@ export function Scan({
           }}
         >
           <ClipboardPaste size={18} />
-          {raw ? "Текст" : "Вставить текст"}
-          <ChevronDown size={14} />
+          Текст
         </button>
       </div>
+      <div className="paperHint">До 10 МБ · Автозаполнение по фото и PDF</div>
+      {available.length > 0 && (
+        <label className="libraryPick">
+          <Paperclip size={15} />
+          Прикрепить из CarZip
+          <select
+            aria-label="Прикрепить из CarZip"
+            value=""
+            onChange={(e) => {
+              const doc = available.find((v) => v.path === e.target.value);
+              if (doc) {
+                markDirty();
+                keep([...kept, doc]);
+              }
+            }}
+          >
+            <option disabled value="">
+              Личные файлы
+            </option>
+            {available.map((doc) => (
+              <option key={doc.path} value={doc.path}>
+                {doc.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {issue && <p role="alert">{issue}</p>}
       {kept.map((doc) => (
         <div className="paper" key={doc.path}>
@@ -231,7 +251,10 @@ export function Scan({
             type="button"
             aria-label="Убрать документ"
             onClick={() => {
-              if (confirm("Удалить вложение при сохранении заказ-наряда?")) {
+              if (
+                library.some((v) => v.path === doc.path) ||
+                confirm("Удалить вложение при сохранении заказ-наряда?")
+              ) {
                 markDirty();
                 keep(kept.filter((d) => d !== doc));
               }
@@ -245,7 +268,7 @@ export function Scan({
         <div className="paper" key={file.name + file.lastModified + i}>
           <FileIcon file={file} />
           <span title={file.name}>{file.name}</span>
-          {(!step || file !== source) && (
+          {canRead(fileExtension(file)) && (!step || file !== source) && (
             <button
               type="button"
               className="readFile"

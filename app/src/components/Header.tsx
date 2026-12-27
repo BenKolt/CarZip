@@ -38,19 +38,21 @@ export function Header(
           >
             <Settings />
           </button>
-          <button
-            className="yellow"
-            onClick={() => {
-              if (page === 5) record(undefined, "Тюнинг");
-              else {
-                record();
-                show("Новая запись");
-              }
-            }}
-          >
-            <Plus />
-            Добавить
-          </button>
+          {page !== 6 && (
+            <button
+              className="yellow"
+              onClick={() => {
+                if (page === 5) record(undefined, "Тюнинг");
+                else {
+                  record();
+                  show("Новая запись");
+                }
+              }}
+            >
+              <Plus />
+              Добавить
+            </button>
+          )}
         </div>
       </div>
     </header>
