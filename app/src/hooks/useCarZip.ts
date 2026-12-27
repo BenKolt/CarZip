@@ -283,7 +283,7 @@ export function useCarZip() {
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       await save({
         ...d,
-        photos: [c.toDataURL("image/jpeg", 0.84), ...d.photos],
+        photos: [...d.photos, c.toDataURL("image/jpeg", 0.84)],
       });
     } catch {
       alert("Выбери фото JPEG или PNG");

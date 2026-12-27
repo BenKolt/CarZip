@@ -407,12 +407,93 @@ async function check() {
     assert.match(message, /Не удалось сохранить/);
     assert.deepEqual(newer, record);
     assert.equal(writes, 9);
+    await p.evaluate(() => localStorage.setItem("carzip-cover", "studio"));
+    await p.reload();
+    await p.waitForSelector(".page0");
+    // The gallery is a single list. Cover toggling never deletes a photo.
+    await gotoTab("Галерея");
+    const shots = p.locator(".page3 .cards img");
+    const sources = () =>
+      shots.evaluateAll((list) => list.map((el) => el.getAttribute("src")));
+    const setCoverFromPreview = async (position, label) => {
+      await shots.nth(position).click();
+      assert.equal(
+        await p.getAttribute("article img", "src"),
+        (await sources())[position],
+      );
+      await p.getByRole("button", { name: label, exact: true }).click();
+      await p.waitForSelector("article", { state: "detached" });
+    };
+    const addPhoto = async (color, count) => {
+      const png = await p.evaluate((color) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 80;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 120, 80);
+        return canvas.toDataURL("image/png").split(",")[1];
+      }, color);
+      await p.setInputFiles(".page3 .heading input[type=file]", {
+        name: color + ".png",
+        mimeType: "image/png",
+        buffer: Buffer.from(png, "base64"),
+      });
+      await shots.nth(count - 1).waitFor();
+    };
+    await p.waitForSelector(".page3 .empty");
+    assert.equal(await p.locator(".page3 button").count(), 0);
+    assert.deepEqual(await sources(), []);
+    await addPhoto("royalblue", 1);
+    const first = record.payload.photos[0];
+    assert.match(first, /^data:image\/jpeg;base64,/);
+    assert.deepEqual(await sources(), [first]);
+    assert.doesNotMatch(await p.innerText(".page3"), /Alpine|Моё фото/);
+    await setCoverFromPreview(0, "На главную");
+    await addPhoto("coral", 2);
+    const second = record.payload.photos[1];
+    assert.notEqual(first, second);
+    assert.deepEqual(await sources(), [first, second]);
+    assert.equal(await p.locator(".coverBadge").count(), 1);
+    await gotoTab("Обзор");
+    assert.equal(await p.getAttribute(".panorama img", "src"), first);
+    await gotoTab("Галерея");
+    await setCoverFromPreview(1, "На главную");
+    await p.reload();
+    await p.waitForSelector(".page3 .coverBadge");
+    assert.deepEqual(await sources(), [second, first]);
+    await gotoTab("Обзор");
+    assert.equal(await p.getAttribute(".panorama img", "src"), second);
+    await gotoTab("Галерея");
+    await setCoverFromPreview(0, "Убрать с главной");
+    assert.deepEqual(await sources(), [second, first]);
+    assert.deepEqual(record.payload.photos, [second, first]);
+    assert.equal(await p.locator(".coverBadge").count(), 0);
+    assert.equal(writes, 12);
+    await gotoTab("Обзор");
+    assert.equal(
+      await p.getAttribute(".panorama img", "src"),
+      "./images/alpine-phone.webp",
+    );
+    await gotoTab("Галерея");
+    await setCoverFromPreview(0, "На главную");
+    for (const n of [1, 0]) {
+      await shots.first().click();
+      p.once("dialog", (dialog) => dialog.accept());
+      await click('article [aria-label="Удалить фото"]');
+      await p.waitForSelector("article", { state: "detached" });
+      assert.equal(record.payload.photos.length, n);
+      assert.deepEqual(await sources(), n ? [first] : []);
+      assert.equal(await p.locator(".coverBadge").count(), 0);
+    }
+    await p.waitForSelector(".page3 .empty");
+    assert.deepEqual(record.payload, newer.payload);
     await p.reload();
     await click(".circle");
     assert.deepEqual(await backup(), record.payload);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict",
+      "PASS session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
     );
   } finally {
     await browser.close();

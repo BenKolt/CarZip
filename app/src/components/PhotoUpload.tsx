@@ -9,7 +9,11 @@ export function PhotoUpload({ upload }: Pick<AppModel, "upload">) {
         hidden
         type="file"
         accept="image/*"
-        onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) upload(file);
+        }}
       />
     </label>
   );

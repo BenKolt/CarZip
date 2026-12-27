@@ -1,13 +1,13 @@
 import { OrderEditor } from "./OrderEditor";
 import { Pencil, X, Trash2 } from "lucide-react";
 import { grades, decimal, fmt, money, today } from "../domain/garage";
-import { CAR } from "../navigation";
 import { type AppModel } from "../hooks/useCarZip";
 import { EntryForm } from "./EntryForm";
 import { Preferences } from "./Preferences";
 
 export function Dialog(props: AppModel) {
   const {
+    cover,
     changeCover,
     item,
     setItem,
@@ -362,38 +362,44 @@ export function Dialog(props: AppModel) {
         {panels[popup] ? (
           panels[popup]
         ) : popup === "Фото" ? (
-          <>
-            <img src={d.photos[photo] || CAR} />
-            {!!d.photos.length && (
-              <div className="flex justify-between">
+          d.photos[photo] && (
+            <>
+              <img
+                className="galleryPreview"
+                src={d.photos[photo]}
+                alt={"Снимок " + (photo + 1)}
+              />
+              <div className="flex items-center justify-between mt-4">
                 <button
-                  onClick={() => {
-                    changeCover(true);
-                    save({
-                      ...d,
-                      photos: [
-                        d.photos[photo],
-                        ...d.photos.filter((_, i) => i !== photo),
-                      ],
-                    });
+                  className="yellow"
+                  onClick={async () => {
+                    if (photo === 0) {
+                      changeCover(!cover);
+                      show("");
+                      return;
+                    }
+                    const photos = d.photos.slice();
+                    photos.unshift(...photos.splice(photo, 1));
+                    if (await save({ ...d, photos })) changeCover(true);
                   }}
                 >
-                  На главную
+                  {cover && photo === 0 ? "Убрать с главной" : "На главную"}
                 </button>
                 <button
-                  onClick={() =>
-                    confirm("Удалить фото?") &&
-                    save({
-                      ...d,
-                      photos: d.photos.filter((_, i) => i !== photo),
-                    })
-                  }
+                  aria-label="Удалить фото"
+                  className="p-3"
+                  onClick={async () => {
+                    if (!confirm("Удалить фото?")) return;
+                    const photos = d.photos.filter((_, i) => i !== photo);
+                    if ((await save({ ...d, photos })) && cover && photo === 0)
+                      changeCover(false);
+                  }}
                 >
                   <Trash2 />
                 </button>
               </div>
-            )}
-          </>
+            </>
+          )
         ) : popup === "Настройки" ? (
           <Preferences {...props} />
         ) : (

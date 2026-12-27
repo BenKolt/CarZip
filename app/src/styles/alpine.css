@@ -164,8 +164,7 @@ header .yellow {
   margin-top: 23px;
 }
 .alpineShortcuts button,
-.extras button,
-.coverPicker button {
+.extras button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,7 +183,6 @@ header .yellow {
   white-space: nowrap;
 }
 .alpineShortcuts .fillFuel,
-.coverPicker button.picked,
 .login .yellow,
 article .yellow {
   background: linear-gradient(120deg, #a4c0ff, #98b0ff);
@@ -193,19 +191,16 @@ article .yellow {
 }
 .alpineShortcuts button:hover,
 .extras button:hover,
-.coverPicker button:hover,
 .glassTile:hover {
   filter: brightness(1.12);
   color: inherit;
   border-color: #dbe9ff80;
 }
-.alpineShortcuts .fillFuel:hover,
-.coverPicker .picked:hover {
+.alpineShortcuts .fillFuel:hover {
   color: #051222;
 }
 .alpineShortcuts svg,
-.extras svg,
-.coverPicker svg {
+.extras svg {
   width: 1.32em;
   height: 1.32em;
   stroke-width: 1.9;
@@ -300,8 +295,7 @@ article .yellow {
 }
 .fuelStat > span:first-child,
 .fuelRate,
-.extras,
-.coverPicker {
+.extras {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -330,14 +324,10 @@ article .yellow {
   justify-content: flex-start;
   gap: 13px;
 }
-.extras button,
-.coverPicker button {
+.extras button {
   font-size: 14px;
   height: 44px;
   padding: 0 20px;
-}
-.coverPicker {
-  margin-bottom: 20px;
 }
 .alpineLogin {
   min-height: 100dvh;
@@ -741,9 +731,6 @@ article.box .stickySave {
     min-height: 43px;
     padding: 10px 12px;
   }
-  .coverPicker button {
-    padding: 0 16px;
-  }
 }
 @media (max-width: 400px) {
   :root {
@@ -876,4 +863,43 @@ article.box .stickySave {
   .identity p {
     margin-top: 5px;
   }
+}
+
+.galleryShot {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d3e2ff35;
+  border-radius: 18px;
+  background: #081728;
+}
+.galleryShot img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.coverBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  background: #08172bd9;
+  border: 1px solid #d3e2ff42;
+  color: #f0f5ff;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.coverBadge svg {
+  color: #a4c0ff;
+}
+.galleryPreview {
+  display: block;
+  margin: 18px auto 0;
+  max-height: 60dvh;
+  border-radius: 14px;
+  object-fit: contain;
 }
