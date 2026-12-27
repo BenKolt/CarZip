@@ -1,0 +1,14 @@
+import { createRoot } from "react-dom/client";
+import { Updates } from "./components/Updates";
+import { App } from "./App";
+
+import "./styles/fonts.css";
+import "./styles/base.css";
+import "./styles/modifications.css";
+import "./styles/alpine.css";
+createRoot(document.getElementById("root")!).render(
+  <>
+    <Updates />
+    <App />
+  </>,
+);

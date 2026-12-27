@@ -1,0 +1,288 @@
+/* Доработки */
+.changeActions,
+.changeList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.changeActions button {
+  background: linear-gradient(112deg, #24232a, #17181b);
+  padding: 21px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  font-size: 17px;
+  gap: 12px;
+}
+.changeActions button > svg:first-child {
+  color: var(--y);
+  width: 22px;
+}
+.changeActions button > svg:last-child {
+  margin-left: auto;
+  background: var(--y);
+  color: #171717;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  stroke-width: 2.3;
+}
+.changeActions button:hover,
+.changeCard:hover {
+  border-color: #a2baff77;
+}
+.changeTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.changeTools .filters {
+  gap: 7px;
+  margin: 0;
+}
+.changeTools .filters button {
+  gap: 7px;
+  font-size: 13px;
+  min-height: 40px;
+}
+.changeTools .filters span {
+  opacity: 0.68;
+}
+.changeTools label {
+  position: relative;
+  width: min(100%, 360px);
+}
+.changeTools label svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.changeTools label input[type="search"] {
+  padding: 10px 12px 10px 38px;
+  margin: 0;
+  border-color: var(--line);
+  background: #121316;
+  border-radius: 13px;
+}
+.changeCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  background: #141518;
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.changeCard:hover {
+  color: white;
+  background: #18191c;
+}
+.changeCard > b {
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.4px;
+}
+.changeTop,
+.changeFoot,
+.changeValues,
+.retired {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.changeTop {
+  font-size: 13px;
+  color: var(--y);
+  margin-bottom: 5px;
+}
+.changeTop span {
+  color: #93e5b3;
+  background: #83dfa312;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.changeTop span.off {
+  color: #b6b6ba;
+  background: #ffffff0b;
+}
+.changeTop svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.changeArea,
+.changeNote,
+.changeFoot {
+  font-size: 13px;
+  color: #b8bbc2;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+.changeArea {
+  font-family: ui-monospace, monospace;
+}
+.changeValues {
+  background: #0d0e11;
+  padding: 11px 14px;
+  border-radius: 11px;
+  margin: 6px 0;
+  font-size: 14px;
+  gap: 16px;
+}
+.changeValues span {
+  flex: 1;
+  min-width: 0;
+}
+.changeValues small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.changeValues svg {
+  color: var(--y);
+}
+.changeFoot {
+  padding-top: 13px;
+  margin-top: auto;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.changeFoot b {
+  margin-left: auto;
+  color: white;
+  font-size: 15px;
+}
+.changeEmpty {
+  text-align: center;
+  margin: 36px auto;
+  max-width: 385px;
+}
+.changeEmpty p {
+  font-size: 17px;
+  margin: 0 0 9px;
+  color: white;
+  font-weight: 630;
+}
+.changeEmpty span {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.changeEmpty button {
+  margin: 12px auto;
+  color: var(--y);
+}
+.retired {
+  min-height: 32px;
+  cursor: pointer;
+}
+.retired input {
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 841px) and (max-width: 1150px) {
+  nav {
+    gap: clamp(7px, 1.3vw, 15px);
+  }
+  nav button {
+    font-size: clamp(11px, 1.28vw, 14px);
+  }
+  header .wrap {
+    width: 95%;
+  }
+}
+@media (max-width: 840px) {
+  .changeList {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .changeCard {
+    padding: 16px;
+  }
+  .changeCard > b {
+    font-size: 17px;
+  }
+  .changeActions {
+    gap: 9px;
+  }
+  .changeActions button {
+    padding: 14px 12px;
+    gap: 7px;
+    font-size: 14px;
+    border-radius: 14px;
+  }
+  .changeActions button > svg:first-child {
+    width: 17px;
+  }
+  .changeActions button > svg:last-child {
+    width: 23px;
+    height: 23px;
+    padding: 4px;
+  }
+  .changeTools {
+    margin: 17px 0 12px;
+    gap: 10px;
+  }
+  .changeTools label {
+    width: 100%;
+    order: -1;
+  }
+  .changeTools .filters {
+    width: 100%;
+  }
+  .changeTools .filters button {
+    justify-content: center;
+    flex: auto;
+    padding: 7px;
+    gap: 5px;
+  }
+  nav button {
+    font-size: clamp(8px, 2.38vw, 11px);
+    letter-spacing: -0.14px;
+  }
+}
+@media (max-width: 365px) {
+  .changeActions button {
+    padding: 13px 9px;
+    font-size: 13px;
+  }
+  .changeActions button > svg:first-child {
+    display: none;
+  }
+  .changeTools .filters button {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+}
+
+.codingFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+.modDate {
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+}
+.modDate input[type="date"] {
+  -webkit-appearance: none;
+  min-height: 44px;
+}
+@media (max-width: 365px) {
+  .modDate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.changeArea {
+  font-family: inherit;
+  font-weight: 550;
+}

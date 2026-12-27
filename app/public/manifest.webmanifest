@@ -1,0 +1,17 @@
+{
+  "name": "CarZip · BMW F20",
+  "short_name": "CarZip",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#10233f",
+  "background_color": "#10233f",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
