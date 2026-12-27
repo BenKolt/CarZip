@@ -60,6 +60,10 @@ export function Preferences(
                         r.order.number,
                         r.order.shop,
                       ].every((x) => typeof x === "string") &&
+                        (!r.order.costs ||
+                          [r.order.costs.labor, r.order.costs.parts].every(
+                            (v) => Number.isFinite(v) && v >= 0,
+                          )) &&
                         r.order.docs.every(
                           (d) => valid(d.path) && typeof d.name === "string",
                         ))) &&

@@ -1,3 +1,4 @@
+import { OrderEditor } from "./OrderEditor";
 import { Pencil, X, Trash2 } from "lucide-react";
 import { grades, decimal, fmt, money, today } from "../domain/garage";
 import { CAR } from "../navigation";
@@ -23,6 +24,8 @@ export function Dialog(props: AppModel) {
     wishes,
     prices,
   } = props;
+  if (props.service && popup.includes("запись"))
+    return <OrderEditor {...props} />;
   const panels: Record<string, React.ReactNode> = {
     "Цены и владение": (
       <form

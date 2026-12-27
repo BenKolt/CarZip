@@ -11,7 +11,13 @@ export const kinds = [
 ];
 export const fmt = (n: number) =>
     n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }),
-  money = (n: number) => fmt(n) + " ₽";
+  money = (n: number) =>
+    (Math.round(n * 100) % 100
+      ? n.toLocaleString("ru-RU", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
+      : fmt(n)) + " ₽";
 export const today = () => new Date().toLocaleDateString("sv-SE"),
   key = "f20-os-v1";
 export const start: Data = {

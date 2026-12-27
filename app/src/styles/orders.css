@@ -1,0 +1,1018 @@
+/* Order editor. The header and actions stay outside the scrollable form. */
+dialog.orderShade {
+  --pad: 26px;
+  position: fixed;
+  inset: var(--top, 0px) 0 auto;
+  width: 100%;
+  max-width: none;
+  height: var(--visible, 100dvh);
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+  place-items: center;
+}
+.orderShade[open] {
+  display: grid;
+}
+.orderShade::backdrop {
+  background: #010a18b8;
+  -webkit-backdrop-filter: blur(11px);
+  backdrop-filter: blur(11px);
+}
+.orderShade article.orderSheet {
+  width: min(820px, 100%);
+  max-width: 100%;
+  min-width: 0;
+  max-height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: linear-gradient(145deg, #172e4a, #0b1c31 85%);
+  border: 1px solid #c8dfff38;
+  box-shadow: 0 40px 130px #000b;
+}
+.orderSheet .orderHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 0 var(--pad);
+  height: 132px;
+  isolation: isolate;
+  background: #10233b url(/images/alpine-wide.webp) right 25px center/510px auto
+    no-repeat;
+}
+.orderHead:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #12273f 0%,
+      #12273ff5 37%,
+      transparent 73%,
+      transparent 89%,
+      #10233b 97%
+    ),
+    linear-gradient(0deg, #132943, transparent 26%, transparent 86%, #10233b63);
+}
+.orderHead h2 {
+  font-size: 30px;
+  font-weight: 720;
+  letter-spacing: -0.95px;
+  line-height: 1.2;
+}
+.orderHead .orderKicker {
+  font-size: 11px;
+  font-weight: 800;
+  color: #d0def5;
+  letter-spacing: 1.4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 7px 2px;
+}
+.orderKicker span {
+  display: inline-block;
+  width: 19px;
+  height: 10px;
+  transform: skewX(-26deg);
+  background: linear-gradient(
+    90deg,
+    #1cd0fc 30%,
+    transparent 30% 35%,
+    #1260ea 35% 65%,
+    transparent 65% 70%,
+    #f12350 70%
+  );
+}
+.orderClose {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  justify-content: center;
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+  background: #081528a8;
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.orderClose:hover {
+  background: #264162;
+}
+.orderShade article.orderSheet form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  gap: 0;
+}
+.orderScroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #91a7ca52 transparent;
+  scroll-padding-bottom: 16px;
+  padding: 22px var(--pad) 16px;
+}
+.orderSheet :is(button, input, textarea, select) {
+  min-width: 0;
+}
+.orderSheet :is(button, select) {
+  cursor: pointer;
+}
+.orderSheet svg {
+  flex: none;
+}
+.orderGrid,
+.orderPair,
+.orderColumn,
+.orderDetails > div:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  align-items: start;
+}
+.orderColumn {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 17px;
+}
+.orderPair {
+  gap: 12px;
+}
+.orderSheet.box label,
+.costHeading {
+  display: block;
+  color: #cad8eb;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  min-width: 0;
+}
+.orderShade article.orderSheet input:not([type="checkbox"], [hidden]),
+.orderShade article.orderSheet textarea {
+  border-radius: 13px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 46px;
+  color: #f5f8ff;
+  background: #061426b5;
+  border: 1px solid #b5d1f52e;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 580;
+  line-height: 1.35;
+  margin-top: 6px;
+  outline: none;
+}
+.orderShade article.orderSheet input:not([hidden]):focus,
+.orderShade article.orderSheet textarea:focus {
+  border-color: #abc3ff;
+  box-shadow: 0 0 0 3px #a5c3ff18;
+}
+.orderSheet ::placeholder {
+  font-weight: 500;
+  color: #899cb6;
+  font-size: 14px;
+}
+.orderShade article.orderSheet textarea {
+  height: 80px;
+  resize: vertical;
+  display: block;
+}
+.orderSheet input[type="date"] {
+  -webkit-appearance: none;
+  display: block;
+}
+.orderSheet input::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.2em;
+}
+.orderModes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.orderModes > div {
+  display: grid;
+  grid-template-columns: 0.87fr 1.13fr;
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 15px;
+  background: #061425b0;
+  border: 1px solid #b2d0fc26;
+}
+.orderModes button {
+  border-radius: 11px;
+  color: #b8c8dd;
+  height: 39px;
+  font-size: 14px;
+  gap: 7px;
+  letter-spacing: -0.18px;
+}
+.orderModes button[aria-pressed="true"] {
+  background: linear-gradient(145deg, #375982, #2a4771);
+  box-shadow:
+    inset 0 0 0 1px #bad9ff40,
+    0 2px 6px #030e2050;
+  color: #fff;
+}
+.orderModes button[aria-pressed="true"] svg {
+  color: #bdd8ff;
+}
+.orderSheet .orderModes .otherKinds {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 13px;
+  background: #a5c7f312;
+  border: 1px solid #bad7ff24;
+  min-width: 40px;
+  height: 43px;
+  overflow: hidden;
+}
+.otherKinds select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0 !important;
+}
+.otherKinds:focus-within {
+  outline: 2px solid var(--y);
+}
+.orderSheet .intake {
+  background: none;
+  padding: 0;
+  border-radius: 14px;
+}
+.intake.drag {
+  outline: 2px dashed #b6dafe;
+  outline-offset: 3px;
+}
+.importActions {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 9px;
+}
+.importActions button {
+  height: 70px;
+  font-size: 14px;
+  gap: 7px;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: -0.16px;
+}
+.scan .fileButton,
+.scan .pasteButton {
+  background: #91b8ff0e;
+  color: #eef6ff;
+  border: 1px solid #aac9fc3b;
+  border-radius: 15px;
+}
+.scan .fileButton {
+  border: 1px dashed #aecbff8c;
+  background: linear-gradient(135deg, #82aff424, #8abaff0a);
+  gap: 11px;
+  text-align: left;
+}
+.scan .fileButton > svg,
+.scan .pasteButton > svg:first-child {
+  color: #adccff;
+}
+.scan .fileButton small {
+  display: block;
+  color: #b3caeb;
+  font-size: 11.5px;
+  margin-top: 4px;
+  font-weight: 550;
+}
+.scan .pasteButton {
+  font-size: 13px;
+  gap: 6px;
+}
+.pasteButton[aria-expanded="true"] svg:last-child,
+.orderDetails button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.importActions button:hover,
+.orderChips button:hover,
+.orderDetails > button:hover,
+.otherKinds:hover {
+  background: #9fbfff23;
+  color: white;
+}
+.orderSheet .paper,
+.orderSheet .scanInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-top: 8px;
+  padding-left: 10px;
+  background: #86acde0d;
+  border-radius: 12px;
+}
+.paper img {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.paper > span,
+.paper .fileLink span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.orderSheet .paper button {
+  min-height: 40px;
+  flex-shrink: 0;
+  min-width: 35px;
+}
+.orderSheet .paper > span,
+.orderSheet .paper .fileLink {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.paper .readFile {
+  font-size: 12px;
+}
+.orderSheet .scanInfo {
+  color: #c8daf4;
+  line-height: 1.4;
+  padding: 8px 10px;
+}
+.scanInfo span {
+  flex: 1;
+}
+.scanInfo button {
+  min-height: 32px;
+  gap: 4px;
+}
+.intake .manualImport textarea {
+  resize: vertical;
+}
+.manualImport button {
+  font-size: 14px;
+  min-height: 40px;
+}
+.intake p[role="alert"],
+.duplicate {
+  color: #ffd5a5;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.orderChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.orderChips button {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-size: 12px;
+  color: #c9dcf9;
+  font-weight: 570;
+  letter-spacing: -0.08px;
+  line-height: 1.25;
+  min-height: 33px;
+  padding: 5px 11px;
+  background: #a4baff12;
+  border: 1px solid #b4cff529;
+  border-radius: 22px;
+}
+.shopChips button {
+  max-width: 100%;
+}
+.orderSheet .costHeading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toggleCosts {
+  position: absolute;
+  right: 0;
+  padding: 0 1px 0 7px;
+  height: 34px;
+  color: #afcaff;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1;
+}
+.toggleCosts[aria-expanded="true"] {
+  color: white;
+}
+.orderShade article.orderSheet #orderSum {
+  font-size: 18px;
+  font-weight: 720;
+}
+.orderShade article.orderSheet #orderSum[readonly] {
+  color: #bee0ff;
+  background: #91baff1c;
+}
+.breakdown {
+  border-left: 2px solid #adcaff75;
+  padding-left: 9px;
+}
+.orderDetails {
+  border-top: 1px solid #c7e0ff22;
+  margin-top: 20px;
+  padding-top: 8px;
+}
+.orderDetails > button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+  justify-content: flex-start;
+  gap: 9px;
+  border-radius: 10px;
+}
+.orderDetails > button svg {
+  color: var(--y);
+}
+.orderDetails > button svg:last-child {
+  margin-left: auto;
+  transition: transform 0.18s ease-out;
+}
+.orderDetails > div:not([hidden]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.orderSheet .orderFooter {
+  padding: 14px var(--pad) 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  border-top: 1px solid #c8dfff20;
+  background: #0d1d32;
+}
+.orderShade article.orderSheet .stickySave {
+  position: static;
+  flex: 1;
+  height: 50px;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #b3ccff, #9daffc);
+  color: #091d39;
+  box-shadow:
+    inset 0 1px #ffffff57,
+    0 4px 17px #76a3ff17;
+  font-size: 16px;
+}
+.orderSheet .stickySave:hover {
+  filter: brightness(1.05);
+}
+.orderSheet .deleteOrder {
+  height: 48px;
+  width: 48px;
+  color: #ffaeae;
+  border-radius: 14px;
+  background: #ff929211;
+}
+.spinning {
+  animation: orderSpin 1s linear infinite;
+}
+@keyframes orderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (min-width: 741px) {
+  .orderGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .orderGrid .orderColumn + .orderColumn {
+    border-left: 1px solid var(--line);
+    padding-left: 26px;
+  }
+  .orderGrid .importActions button {
+    height: 78px;
+  }
+}
+@media (max-width: 740px) {
+  dialog.orderShade {
+    --pad: 18px;
+    padding: 0;
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .orderShade article.orderSheet {
+    width: min(100%, 520px);
+    border: 0;
+    border-top: 1px solid #bcd8ff30;
+    max-height: calc(100% - max(10px, env(safe-area-inset-top)));
+    border-radius: 23px 23px 0 0;
+  }
+  .orderSheet .orderHead {
+    height: 95px;
+    background-position: right 7px center;
+    background-size: 355px auto;
+  }
+  .orderHead:before {
+    background:
+      linear-gradient(
+        90deg,
+        #12273f 0%,
+        #11253deb 30%,
+        transparent 62%,
+        transparent 91%,
+        #10233b 99%
+      ),
+      linear-gradient(
+        0deg,
+        #162d48,
+        transparent 27%,
+        transparent 80%,
+        #091e378c
+      );
+  }
+  .orderHead .orderKicker {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    margin-bottom: 5px;
+  }
+  .orderHead h2 {
+    font-size: 23px;
+    max-width: 51vw;
+    text-shadow: 0 2px 8px #081628;
+  }
+  .orderClose {
+    top: 9px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+  }
+  .orderGrid,
+  .orderColumn,
+  .orderDetails > div:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .orderScroll {
+    padding: 10px var(--pad) 7px;
+  }
+  .orderSheet .orderFooter {
+    padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom));
+  }
+  .orderModes button {
+    font-size: 13px;
+    gap: 5px;
+    height: 36px;
+  }
+  .importActions button {
+    height: 62px;
+  }
+  .orderChips button {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  .orderPair {
+    gap: 10px;
+  }
+  .orderDetails {
+    margin-top: 14px;
+    padding-top: 5px;
+  }
+  .orderDetails > button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 374px) {
+  dialog.orderShade {
+    --pad: 13px;
+  }
+  .orderSheet .orderHead {
+    background-size: 300px auto;
+    height: 82px;
+  }
+  .orderHead h2 {
+    font-size: 21px;
+  }
+  .toggleCosts svg,
+  .orderModes button svg,
+  .scan .pasteButton svg:last-child {
+    display: none;
+  }
+  .orderModes button,
+  .scan .pasteButton {
+    font-size: 12.5px;
+  }
+  .orderShade article.orderSheet input:not([hidden]) {
+    padding-inline: 8px;
+  }
+  .orderChips {
+    gap: 4px;
+  }
+  .orderChips button {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .importActions .fileButton {
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 600px) {
+  .orderSheet .orderHead {
+    height: 62px;
+    background-size: 285px auto;
+  }
+  .orderHead .orderKicker {
+    display: none;
+  }
+  .orderHead h2 {
+    font-size: 19px;
+  }
+  .orderClose {
+    top: 10px;
+  }
+  .orderSheet .orderFooter {
+    padding-block: 8px;
+  }
+  .orderShade article.orderSheet .stickySave {
+    height: 42px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orderShade[open] .orderSheet {
+    animation: openOrder 0.2s ease-out;
+  }
+  @keyframes openOrder {
+    from {
+      transform: translateY(12px);
+      opacity: 0.2;
+    }
+  }
+}
+.orderShade
+  article.orderSheet
+  [data-filled="true"]:not([hidden], [type="checkbox"]) {
+  border-color: #8ad6cb80;
+}
+.orderChips button[aria-pressed="true"] {
+  color: white;
+  background: #9fbfff29;
+  border-color: #aac6ff80;
+}
+.orderShade article.orderSheet .reasonBlock input:focus {
+  border-color: #aac6ff;
+}
+/* Activity feed */
+.page1.wrap {
+  max-width: 1100px;
+}
+.page1 .heading .newOrder {
+  height: 44px;
+  background: linear-gradient(115deg, #b2ccff, #9daffc);
+  border-radius: 14px;
+  color: #0a1e36;
+  font-size: 14px;
+  font-weight: 750;
+}
+.journalTools {
+  position: relative;
+  color: #b1c6e5;
+  margin: 0 0 12px;
+}
+.journalTools > svg,
+.journalTools button {
+  position: absolute;
+  left: 15px;
+}
+.journalTools button {
+  left: auto;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+}
+.journalTools input[type="search"]:not([hidden]) {
+  padding: 12px 42px;
+  border-radius: 14px;
+  background: #08172996;
+  box-shadow: 0 1px 0 #ffffff08;
+  border-color: #c3dfff2b;
+  font-size: 16px;
+}
+.journalTools input::placeholder {
+  font-size: 14px;
+  color: #adbed7;
+}
+.journalTools input::-webkit-search-cancel-button {
+  display: none;
+}
+.journalFilter {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 25px;
+}
+.journalFilter .filters {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  gap: 6px;
+}
+.journalFilter button {
+  border: 1px solid #c1d9ff22;
+  background: #adcaff0b;
+  white-space: nowrap;
+  min-height: 38px;
+  justify-content: center;
+  color: #c9d8ed;
+  font-size: 13px;
+  border-radius: 22px;
+  padding: 8px 14px;
+}
+.journalFilter .active {
+  color: #0a1c33;
+  border-color: #aac6ff;
+  background: #b4ccff;
+}
+.journalFilter .allFilters {
+  display: none;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.monthHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #adbfdb;
+  gap: 12px;
+  margin: 22px 0 6px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  font-size: 14px;
+}
+.monthHeading h3 {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.15px;
+  line-height: 1.55;
+}
+.monthHeading h3:first-letter {
+  text-transform: uppercase;
+}
+.monthHeading:before {
+  content: "";
+  height: 1px;
+  background: #cbe1ff21;
+  flex: 1;
+  order: 1;
+}
+.monthHeading > span {
+  order: 2;
+  font-variant-numeric: tabular-nums;
+}
+.journalEmpty {
+  padding: 42px 10px;
+  text-align: center;
+  color: #bfcee5;
+}
+.journalEmpty button {
+  margin: 12px auto;
+  color: var(--y);
+}
+.entryPrice {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+section.orderCard {
+  padding: 0 18px 16px;
+  border: 1px solid #c6ddff29;
+  background: linear-gradient(115deg, #203752, #112740);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 30px #040e1c20;
+}
+section.orderCard .row {
+  padding: 16px 0 12px;
+  font-size: 16px;
+  gap: 12px;
+  border: 0;
+}
+.orderCard .row > svg {
+  color: #b4cbe9;
+}
+.orderCard .row i {
+  background: #a5c7ff1a;
+  color: #b3cbff;
+  flex: none;
+}
+.orderCard .row .entryPrice {
+  font-weight: 730;
+}
+.orderCard .row .truncate {
+  min-width: 0;
+  font-weight: 700;
+}
+.serviceMeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c2d7fc;
+  font-size: 13px;
+  font-weight: 600;
+}
+.serviceMeta svg,
+.orderDocs svg {
+  flex: none;
+}
+.serviceNotes {
+  margin-top: 13px;
+  padding: 13px 0 0;
+  border-top: 1px solid #d5e7ff1e;
+  display: grid;
+  gap: 10px;
+}
+.serviceNotes > div {
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+}
+.serviceNotes b,
+.costLines {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #afc2dd;
+  font-weight: 550;
+}
+.serviceNotes span {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.costLines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin-top: 12px;
+}
+.costLines b {
+  margin-left: 3px;
+  color: #e0eaff;
+}
+.orderDocs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.orderDocs .doc {
+  max-width: 100%;
+  margin: 0;
+  min-height: 40px;
+  background: #08193175;
+  border: 1px solid #cadfff20;
+  color: #d4e4ff;
+  gap: 8px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+.orderDocs .doc:hover {
+  background: #37557a;
+}
+.orderDocs .doc span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orderDocs .doc svg:last-child {
+  margin-left: auto;
+  color: var(--y);
+}
+@media (max-width: 1160px) {
+  .journalFilter .filters:not(.expanded) {
+    flex: 1;
+  }
+  .journalFilter .filters:not(.expanded) button:not(.primaryFilter) {
+    display: none;
+  }
+
+  .journalFilter .allFilters {
+    display: flex;
+    margin-left: auto;
+  }
+  .journalFilter .allFilters[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+}
+@media (max-width: 740px) {
+  .page1 .heading .newOrder {
+    font-size: 13px;
+    height: 40px;
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .page1 .heading h2 {
+    font-size: 21px;
+  }
+  .journalFilter {
+    margin-bottom: 16px;
+  }
+  .journalFilter button {
+    font-size: 12px;
+    padding: 8px 11px;
+    min-height: 37px;
+  }
+  .journalFilter .filters:not(.expanded) button {
+    flex: auto;
+  }
+  .journalTools input::placeholder {
+    font-size: 13px;
+  }
+  .monthHeading {
+    margin-top: 20px;
+    margin-bottom: 0;
+  }
+  .monthHeading,
+  .monthHeading h3 {
+    font-size: 13px;
+  }
+  section.orderCard {
+    padding: 0 14px 14px;
+    margin: 11px 0;
+  }
+  section.orderCard .row {
+    padding: 14px 0 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .orderCard .row i {
+    width: 34px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .orderCard .row i svg {
+    width: 19px;
+  }
+  .orderCard .row > svg {
+    width: 14px;
+  }
+  .orderCard .row .entryPrice {
+    font-size: 13px;
+  }
+  .orderCard .row small {
+    font-size: 11px;
+  }
+  .serviceNotes {
+    gap: 9px;
+  }
+  .serviceNotes > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .serviceNotes b,
+  .serviceMeta,
+  .costLines {
+    font-size: 12px;
+  }
+  .orderDocs .doc {
+    width: 100%;
+    min-height: 43px;
+  }
+}
+@media (max-width: 370px) {
+  .page1 .heading h2 {
+    font-size: 18px;
+  }
+  .page1 .heading .newOrder {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .journalTools input::placeholder {
+    font-size: 12px;
+  }
+  .journalFilter .filters button {
+    font-size: 11.5px;
+    padding: 8px 7px;
+  }
+  .orderCard .row i {
+    display: none;
+  }
+}

@@ -1,30 +1,21 @@
-import { X, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { today, kinds } from "../domain/garage";
 import { Pump } from "./Pump";
-import { Scan } from "./Scan";
 import { ChangeFields } from "./ChangeFields";
 import { type AppModel } from "../hooks/useCarZip";
-
 export function EntryForm(
   props: Pick<
     AppModel,
     | "d"
     | "popup"
-    | "show"
     | "edit"
     | "type"
     | "kind"
     | "busy"
-    | "files"
-    | "attach"
-    | "kept"
-    | "keep"
     | "uploading"
     | "pump"
     | "mod"
     | "coding"
-    | "service"
-    | "openDoc"
     | "deleteRow"
     | "submit"
   >,
@@ -32,25 +23,17 @@ export function EntryForm(
   const {
     d,
     popup,
-    show,
     edit,
     type,
     kind,
     busy,
-    files,
-    attach,
-    kept,
-    keep,
     uploading,
     pump,
     mod,
     coding,
-    service,
-    openDoc,
     deleteRow,
     submit,
   } = props;
-
   return (
     <form onSubmit={submit}>
       {(popup.includes("запись") || popup === "Заправка") && (
@@ -61,7 +44,6 @@ export function EntryForm(
               value={type}
               onChange={(e) => {
                 kind(e.target.value);
-                if (popup === "Заправка") show("Новая запись");
               }}
             >
               {kinds.map((k) => (
@@ -81,119 +63,22 @@ export function EntryForm(
           )}
           {(!pump || edit) && (
             <label>
-              {service ? "Проблема или повод обращения" : "Название"}
+              Название
               <input
-                required={service || mod}
+                required={mod}
                 name="title"
                 placeholder={
-                  service
-                    ? "Течь антифриза"
-                    : mod
-                      ? coding
-                        ? "Складывание зеркал с ключа"
-                        : "Жёлтые ДХО"
-                      : type
+                  mod
+                    ? coding
+                      ? "Складывание зеркал с ключа"
+                      : "Жёлтые ДХО"
+                    : type
                 }
                 defaultValue={edit?.title}
               />
             </label>
           )}
           {mod && <ChangeFields coding={coding} value={edit?.change} />}
-          {service && (
-            <>
-              <label>
-                Причина
-                <textarea
-                  name="cause"
-                  placeholder="Что выяснили при диагностике"
-                  defaultValue={edit?.order?.cause}
-                />
-              </label>
-              <label>
-                Что сделали
-                <textarea
-                  name="work"
-                  placeholder="Работы и заменённые детали"
-                  defaultValue={edit?.order?.work}
-                />
-              </label>
-              <div className="orderFields">
-                <label>
-                  № заказ-наряда
-                  <input name="number" defaultValue={edit?.order?.number} />
-                </label>
-                <label>
-                  Автосервис
-                  <input name="shop" defaultValue={edit?.order?.shop} />
-                </label>
-              </div>
-              <label className="upload">
-                ＋ Фото или PDF до 10 МБ каждый
-                <input
-                  type="file"
-                  multiple
-                  hidden
-                  accept="application/pdf,image/jpeg,image/png,image/webp"
-                  onChange={(e) => {
-                    const batch = Array.from(e.target.files || []);
-                    e.target.value = "";
-                    if (
-                      batch.some(
-                        (f) =>
-                          !f.size ||
-                          f.size > 10485760 ||
-                          ![
-                            "application/pdf",
-                            "image/jpeg",
-                            "image/webp",
-                            "image/png",
-                          ].includes(f.type),
-                      )
-                    )
-                      return alert(
-                        "Подойдут PDF, JPG, PNG или WebP до 10 МБ каждый",
-                      );
-                    attach([...files, ...batch]);
-                  }}
-                />
-              </label>
-              <Scan files={files} />
-              {kept.map((doc) => (
-                <div className="fileLine" key={doc.path}>
-                  <button
-                    type="button"
-                    className="doc"
-                    onClick={() => openDoc(doc)}
-                  >
-                    {doc.name}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Убрать документ"
-                    onClick={() =>
-                      confirm(
-                        "При сохранении файл будет удалён. Продолжить?",
-                      ) && keep(kept.filter((d) => d !== doc))
-                    }
-                  >
-                    <X />
-                  </button>
-                </div>
-              ))}
-              {files.map((file, i) => (
-                <div className="fileLine" key={i}>
-                  <span>{file.name}</span>
-                  <button
-                    type="button"
-                    aria-label="Убрать файл"
-                    onClick={() => attach(files.filter((_, j) => i !== j))}
-                  >
-                    <X />
-                  </button>
-                </div>
-              ))}
-            </>
-          )}
           {mod && (
             <div className="orderFields modDate">
               <label>
@@ -245,11 +130,7 @@ export function EntryForm(
           )}
           {!pump && (
             <label>
-              {type === "План"
-                ? "Бюджет"
-                : service
-                  ? "Итого по заказ-наряду"
-                  : "Стоимость"}
+              {type === "План" ? "Бюджет" : "Стоимость"}
               , ₽
               <input
                 type="number"
@@ -260,7 +141,6 @@ export function EntryForm(
               />
             </label>
           )}
-
           {(!pump || edit) && (
             <label>
               Заметка

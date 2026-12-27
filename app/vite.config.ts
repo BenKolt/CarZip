@@ -13,6 +13,9 @@ export default defineConfig({
   build: {
     cssMinify: false,
     rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: "supabase", test: /@supabase/ }] },
+      },
       onwarn(warning, warn) {
         if (
           warning.code === "MODULE_LEVEL_DIRECTIVE" &&

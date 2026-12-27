@@ -136,25 +136,118 @@ async function check() {
       { ...record.payload, rows: record.payload.rows.slice(1) },
       initial,
     );
-    await click(".alpineShortcuts button:last-child");
+    const setFile = async (name, mimeType, buffer) =>
+      p.setInputFiles("article input[type=file]", { name, mimeType, buffer });
+    const openOrder = async () => {
+      await click(".alpineShortcuts button:last-child");
+      await p.waitForSelector(".orderSheet");
+    };
+    const closeOrder = async () => {
+      p.once("dialog", (d) => d.accept());
+      await click(".orderClose");
+      await p.waitForSelector("article", { state: "hidden" });
+    };
+    await openOrder();
+    assert.equal(await field("km").inputValue(), "120000");
+    assert.equal(
+      await field("date").inputValue(),
+      await p.evaluate(() => new Date().toLocaleDateString("sv-SE")),
+    );
+    assert.equal(await field("sum").isVisible(), true);
+    for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
+      await p.setViewportSize({ width, height: width < 360 ? 568 : 844 });
+      assert.equal(
+        await p
+          .locator(".orderScroll")
+          .evaluate((el) => el.clientWidth === el.scrollWidth),
+        true,
+        "Order overflow at " + width,
+      );
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await setFile("no.txt", "text/plain", Buffer.from("skip"));
+    await p.waitForSelector(".intake [role=alert]");
+    assert.equal(await p.locator(".paper").count(), 0);
     await fill("title", "Течь");
+    await click(".orderDetails button");
     await fill("cause", "Патрубок");
-    await p.setInputFiles("article input[type=file]", {
-      name: "test.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-test"),
-    });
-    await click(".scan summary");
+    await fill("km", "119900");
+    await click(".pasteButton");
     await p.fill(
       ".scan textarea",
-      "Заказ-наряд № 123\nСТО Гараж\nЗамена патрубка\nИтого 1500,50",
+      "Заказ-наряд № 123\nСТО Гараж\nПробег 159 500 км\nЗамена патрубка\nИтого 1500,50",
     );
-    await click(".scan details button");
+    await click(".manualImport button");
+    assert.equal(await field("km").inputValue(), "119900");
     assert.equal(await field("number").inputValue(), "123");
+    await fill("number", "1234");
+    await click(".scanInfo button");
+    assert.equal(await field("number").inputValue(), "1234");
+    assert.equal(await field("sum").inputValue(), "");
+    await closeOrder();
+    assert.equal(writes, 1);
+    // Generate a text PDF, then verify extraction by the real local PDF.js worker.
+    const sample = await browser.newPage();
+    await sample.setContent(
+      '<html lang="ru"><meta charset="utf-8"/><pre style="font:24px Arial;line-height:2">Заказ-наряд № 9131 от 19.11.2025\nПробег 117 620 км\nСТО Гараж\nПроблема: Течь антифриза\nПричина: Лопнул патрубок\nЗамена патрубка\nИтого к оплате: 12 360,50 руб.</pre></html>',
+    );
+    const pdf = await sample.pdf({ format: "A4" });
+    await sample.close();
+    await openOrder();
+    await fill("title", "Течь антифриза BMW");
+    await setFile("Тест.pdf", "application/pdf", pdf);
+    await p.waitForSelector(".scanInfo button:not(:text('Стоп'))", {
+      timeout: 18000,
+    });
+    assert.equal(await field("number").inputValue(), "9131");
+    assert.equal(await field("sum").inputValue(), "12360.50");
+    assert.equal(await field("date").inputValue(), "2025-11-19");
+    assert.equal(await field("shop").inputValue(), "Гараж");
+    assert.equal(await field("title").inputValue(), "Течь антифриза BMW");
+    assert.equal(uploads, 0);
     await save();
     assert.equal(uploads, 1);
-    assert.equal(record.payload.rows[0].order.docs[0].name, "test.pdf");
-    assert.equal(record.payload.rows[0].sum, 1500.5);
+    assert.equal(record.payload.rows[0].order.docs[0].name, "Тест.pdf");
+    assert.equal(record.payload.rows[0].sum, 12360.5);
+    assert.equal(record.payload.km, 120000);
+    assert.equal(record.payload.rows[0].order.cause, "Лопнул патрубок");
+    await openOrder();
+    await click(".orderModes button:nth-child(2)");
+    await click(".reasonBlock .orderChips button:first-child");
+    await click(".toggleCosts");
+    await fill("labor", "1 000,10");
+    await fill("parts", "2500.20");
+    await click(".shopChips button");
+    await fill("number", "9131");
+    await p.waitForSelector(".duplicate");
+    await fill("number", "");
+    await save();
+    assert.equal(record.payload.rows[0].sum, 3500.3);
+    assert.equal(record.payload.rows[0].order.shop, "Гараж");
+    assert.deepEqual(record.payload.rows[0].order.costs, {
+      labor: 1000.1,
+      parts: 2500.2,
+    });
+    await p.locator("nav").getByText("Журнал").click();
+    await p
+      .locator(".journalFilter")
+      .getByText("Заказ-наряды", { exact: true })
+      .click();
+    assert.equal(await p.locator(".orderCard").count(), 2);
+    await p.fill(".journalTools input", "масла");
+    assert.equal(await p.locator(".orderCard").count(), 1);
+    await click(".orderCard .row");
+    assert.equal(await field("parts").inputValue(), "2500.2");
+    await fill("parts", "2600,20");
+    await save();
+    assert.equal(record.payload.rows[0].sum, 3600.3);
+    assert.equal(record.payload.rows.length, 4);
+    await click(".page1 .newOrder");
+    await p.fill('article input[name="title"]', "Черновик");
+    p.once("dialog", (d) => d.dismiss());
+    await p.keyboard.press("Escape");
+    assert.equal(await field("title").inputValue(), "Черновик");
+    await closeOrder();
     await p.locator("nav").getByText("Логи").click();
     await p.setInputFiles(".page4 input[type=file]", {
       name: "test.csv",
@@ -183,7 +276,7 @@ async function check() {
     );
     assert.match(message, /Не удалось сохранить/);
     assert.deepEqual(newer, record);
-    assert.equal(writes, 3);
+    assert.equal(writes, 5);
     await p.reload();
     await click(".circle");
     assert.deepEqual(await backup(), record.payload);

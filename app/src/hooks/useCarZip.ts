@@ -1,3 +1,4 @@
+import { amount } from "../domain/orders";
 import { useState, useEffect } from "react";
 import { type Doc, type Entry, type Item, type Wish } from "../domain/types";
 import { decimal, isMod, kinds, summarize } from "../domain/garage";
@@ -43,12 +44,16 @@ export function useCarZip() {
     [col, channel] = useState(0);
   useEffect(() => {
     function back() {
-      show("");
+      if (!document.querySelector("dialog[open]")) show("");
       go(pageFromHash());
     }
     window.addEventListener("popstate", back);
     const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("[aria-busy=true]"))
+      if (
+        !document.querySelector("dialog[open]") &&
+        e.key === "Escape" &&
+        !document.querySelector("[aria-busy=true]")
+      )
         show("");
     };
     window.addEventListener("keydown", esc);
@@ -120,20 +125,51 @@ export function useCarZip() {
         task: s("title") || "Обслуживание",
       });
     if (mod && !s("title")) return alert("Введи название доработки");
+    const sum = service ? amount(s("sum")) : +s("sum");
+    const costs =
+      service && f.has("labor")
+        ? { labor: amount(s("labor")), parts: amount(s("parts")) }
+        : undefined;
+    if (
+      service &&
+      (!Number.isFinite(sum) ||
+        (costs && ![costs.parts, costs.labor].every(Number.isFinite)))
+    )
+      return alert("Проверь сумму в рублях.");
+    const title =
+      s("title") ||
+      (service &&
+        (s("work").split("\n")[0].slice(0, 100) ||
+          (s("number")
+            ? "Заказ-наряд № " + s("number")
+            : s("shop") || s("cause").slice(0, 100))));
+    if (
+      service &&
+      !title &&
+      !files.length &&
+      !kept.length &&
+      !sum &&
+      !s("note")
+    )
+      return alert("Укажи повод обращения, сумму или прикрепи заказ-наряд.");
     const added: Doc[] = [];
     transfer(true);
     try {
-      if (service)
-        for (const file of files) {
-          added.push(await uploadDocument(file));
+      if (service) {
+        try {
+          for (const file of files) added.push(await uploadDocument(file));
+        } catch (error) {
+          await removeDocs(added, rows);
+          throw error;
         }
+      }
       const r: Entry = {
         id: edit?.id || crypto.randomUUID(),
-        title: s("title") || type,
+        title: title || type,
         type,
         km,
         date: s("date"),
-        sum: +s("sum"),
+        sum,
         litres: +s("litres"),
         full: !!s("full"),
         note: s("note"),
@@ -165,6 +201,7 @@ export function useCarZip() {
           number: s("number"),
           shop: s("shop"),
           docs: [...kept, ...added],
+          ...(costs ? { costs } : {}),
         };
       const next = [r, ...rows.filter((a) => a.id !== r.id)];
       if (
@@ -188,7 +225,6 @@ export function useCarZip() {
       }
     } catch (e) {
       alert(String(e));
-      await removeDocs(added, rows);
     } finally {
       transfer(false);
     }

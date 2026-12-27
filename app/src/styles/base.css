@@ -474,17 +474,13 @@ form button {
   }
 }
 
-.journalTools,
-.fileLine {
+.journalTools {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
 }
-.journalTools .yellow {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
+
 .journalTools input[type="search"] {
   margin: 0;
 }
@@ -493,15 +489,10 @@ form button {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.orderFields label,
-.fileLine > * {
+.orderFields label {
   min-width: 0;
 }
-.fileLine {
-  justify-content: space-between;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
+
 .orderCard {
   background: #121215;
   border: 1px solid #28282d;
@@ -512,29 +503,6 @@ form button {
 .orderCard .row .truncate {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.summary {
-  display: grid;
-  gap: 9px;
-  padding-top: 14px;
-  overflow-wrap: anywhere;
-}
-.summary p {
-  white-space: pre-wrap;
-  color: #ddd;
-  line-height: 1.55;
-}
-.summary b {
-  display: inline-block;
-  color: #999aa2;
-  font-weight: 500;
-  min-width: 124px;
-  margin-right: 8px;
-}
-.meta {
-  color: #a2baff;
-  font-size: 14px;
-  margin-top: 3px;
 }
 .doc {
   color: #eee;
@@ -558,25 +526,6 @@ article[aria-busy="true"] {
 .shade article {
   grid-template-columns: minmax(0, 1fr);
 }
-@media (max-width: 600px) {
-  .summary b {
-    display: block;
-    font-size: 12px;
-  }
-  .journalTools {
-    flex-wrap: wrap;
-  }
-  .journalTools .yellow {
-    width: 100%;
-  }
-  .orderCard {
-    padding: 0 12px 14px;
-  }
-  .summary {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .grade,
 .rate,
 .bars {

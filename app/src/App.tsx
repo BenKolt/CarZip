@@ -1,6 +1,6 @@
 import { PhotoUpload } from "./components/PhotoUpload";
 import { motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { money, spent } from "./domain/garage";
 import { tabs } from "./navigation";
 import { db } from "./services/supabase";
@@ -57,6 +57,14 @@ export function App() {
           <>
             <div className="heading">
               <h2>{tabs[page]}</h2>
+              {page === 1 && (
+                <button
+                  className="yellow newOrder"
+                  onClick={() => record(undefined, "Ремонт")}
+                >
+                  <Plus /> Заказ-наряд
+                </button>
+              )}
               {page === 3 && <PhotoUpload upload={upload} />}
               {page === 5 && mods.length > 0 && (
                 <p>Вложено · {money(spent(mods))}</p>

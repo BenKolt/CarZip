@@ -9,6 +9,7 @@ export type Entry = {
     number: string;
     shop: string;
     docs: Doc[];
+    costs?: { labor: number; parts: number };
   };
   id: string;
   title: string;
