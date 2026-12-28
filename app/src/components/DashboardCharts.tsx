@@ -1,4 +1,4 @@
-import { Wrench } from "lucide-react";
+import { ChevronRight, Wrench } from "lucide-react";
 import { fmt } from "../domain/garage";
 
 // Smooth steps join the actual cumulative daily totals without overshooting between points.
@@ -34,22 +34,22 @@ export function ExpenseCurve({ days }: { days: number[] }) {
     >
       <defs>
         <linearGradient id="mist" x1="0" x2="0" y1="0" y2="1">
-          <stop stopColor="#92acff" stopOpacity=".52" />
-          <stop offset="1" stopColor="#92acff" stopOpacity="0" />
+          <stop stopColor="#ffe354" stopOpacity=".52" />
+          <stop offset="1" stopColor="#ffe354" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={path + " V68 H0 Z"} fill="url(#mist)" />
       <path
         d={path}
         fill="none"
-        stroke="#a1b9ff"
+        stroke="#ffe354"
         strokeWidth="2.4"
         vectorEffect="non-scaling-stroke"
       />
     </svg>
   );
 }
-export function ServiceRing({
+export function ServiceMeter({
   left,
   target,
   interval,
@@ -65,38 +65,25 @@ export function ServiceRing({
   const overdue = target > 0 && left <= 0;
   return (
     <button
-      className={"serviceRing glassTile" + (overdue ? " due" : "")}
+      className={"serviceMeter glassTile" + (overdue ? " due" : "")}
       onClick={open}
     >
-      <span className="dial">
-        <svg viewBox="0 0 136 136" className="serviceArc" aria-hidden="true">
-          <circle cx="68" cy="68" r="63" stroke="#adc4ff2e" />
-          {(ratio > 0 || overdue) && (
-            <circle
-              cx="68"
-              cy="68"
-              r="63"
-              pathLength="100"
-              stroke="currentColor"
-              strokeDasharray={100 * (overdue ? 1 : ratio) + " 100"}
-              strokeLinecap="round"
-              transform="rotate(-90 68 68)"
-            />
-          )}
-        </svg>
+      <span className="metricTitle">
         <Wrench />
-        <span>
-          {target
-            ? left < 0
-              ? "Просрочено"
-              : left === 0
-                ? "Пора на ТО"
-                : "До ТО"
-            : "Карта ТО"}
-        </span>
-        <strong className={Math.abs(left) > 99999 ? "dense" : ""}>
-          {target ? fmt(Math.abs(left)) + " км" : "Настроить"}
-        </strong>
+        {target
+          ? left < 0
+            ? "Просрочено"
+            : left === 0
+              ? "Пора на ТО"
+              : "До ТО"
+          : "Карта ТО"}
+        <ChevronRight />
+      </span>
+      <strong className={Math.abs(left) > 99999 ? "dense" : ""}>
+        {target ? fmt(Math.abs(left)) + " км" : "Настроить"}
+      </strong>
+      <span className="segments" aria-hidden="true">
+        <i style={{ width: 100 * (overdue ? 1 : ratio) + "%" }} />
       </span>
     </button>
   );

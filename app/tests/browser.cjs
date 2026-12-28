@@ -144,6 +144,28 @@ async function check() {
       await p.evaluate(() => localStorage.getItem("carzip-cover")),
       "photo",
     );
+
+    await click(".headlights");
+    assert.equal(await p.getAttribute(".headlights", "aria-pressed"), "false");
+    await click(".headlights");
+    await click(".expand");
+    await p.waitForSelector(".cinema[open] .car");
+    const car = await p.locator(".cinema .car").boundingBox();
+    await p.mouse.move(car.x + car.width * 0.75, car.y + car.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(car.x + car.width * 0.25, car.y + car.height / 2);
+    await p.mouse.up();
+    assert.match(
+      await p.getAttribute(".cinema .shot[aria-hidden=false] img", "src"),
+      /eclipse-rear/,
+    );
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(".stage > .studio");
+    await click(".angles");
+    await click(".quickAdd");
+    await p.locator(".quickMenu").getByText("Изменить пробег").click();
+    await click("article [aria-label=Закрыть]");
+    assert.equal(writes, 0);
     await click(".circle");
     const backup = async () =>
       JSON.parse(
@@ -170,7 +192,7 @@ async function check() {
         buffer,
       });
     const openOrder = async () => {
-      await click(".alpineShortcuts button:last-child");
+      await click(".shortcuts button:last-child");
       await p.waitForSelector(".orderSheet");
     };
     const closeOrder = async () => {
@@ -285,8 +307,16 @@ async function check() {
     assert.equal(await field("title").inputValue(), "Черновик");
     await closeOrder();
 
-    const gotoTab = async (label) =>
-      p.locator("nav").getByText(label, { exact: true }).click();
+    const gotoTab = async (label) => {
+      if (["Обзор", "Журнал", "Финансы"].includes(label))
+        return p.locator("nav").getByText(label, { exact: true }).click();
+      await p.locator("nav").getByText("Ещё").click();
+      await p.locator(".quickMenu").getByText(label, { exact: true }).click();
+    };
+    await gotoTab("Доработки");
+    await p.waitForSelector(".page5 .changes");
+    await gotoTab("Финансы");
+    await p.waitForSelector(".page2");
     await gotoTab("Файлы");
     await p.waitForSelector(".fileCard");
     assert.equal(await p.locator(".fileCard").count(), 1);
@@ -378,7 +408,7 @@ async function check() {
     await p.waitForTimeout(100);
     assert.deepEqual(deletes, [doc.path]);
     assert.equal(record.payload.documents.length, 1);
-    await p.locator("nav").getByText("Логи").click();
+    await gotoTab("Диагностика");
     await p.setInputFiles(".page4 input[type=file]", {
       name: "test.csv",
       mimeType: "text/csv",
@@ -456,14 +486,30 @@ async function check() {
     assert.deepEqual(await sources(), [first, second]);
     assert.equal(await p.locator(".coverBadge").count(), 1);
     await gotoTab("Обзор");
-    assert.equal(await p.getAttribute(".panorama img", "src"), first);
+
+    const visibleShot = () =>
+      p.getAttribute(".panorama[aria-hidden=false] img", "src");
+    assert.equal(await visibleShot(), first);
+    for (const src of [
+      "./images/eclipse-front.webp",
+      "./images/eclipse-rear.webp",
+      first,
+    ]) {
+      await click(".angles");
+      assert.equal(await visibleShot(), src);
+    }
+    assert.equal(
+      await p.evaluate(() => localStorage.getItem("carzip-cover")),
+      "photo",
+    );
+
     await gotoTab("Галерея");
     await setCoverFromPreview(1, "На главную");
     await p.reload();
     await p.waitForSelector(".page3 .coverBadge");
     assert.deepEqual(await sources(), [second, first]);
     await gotoTab("Обзор");
-    assert.equal(await p.getAttribute(".panorama img", "src"), second);
+    assert.equal(await visibleShot(), second);
     await gotoTab("Галерея");
     await setCoverFromPreview(0, "Убрать с главной");
     assert.deepEqual(await sources(), [second, first]);
@@ -471,10 +517,7 @@ async function check() {
     assert.equal(await p.locator(".coverBadge").count(), 0);
     assert.equal(writes, 12);
     await gotoTab("Обзор");
-    assert.equal(
-      await p.getAttribute(".panorama img", "src"),
-      "./images/alpine-phone.webp",
-    );
+    assert.equal(await visibleShot(), "./images/eclipse-front.webp");
     await gotoTab("Галерея");
     await setCoverFromPreview(0, "На главную");
     for (const n of [1, 0]) {
@@ -493,7 +536,7 @@ async function check() {
     assert.deepEqual(await backup(), record.payload);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
+      "PASS Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
     );
   } finally {
     await browser.close();

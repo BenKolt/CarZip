@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { db } from "../services/supabase";
-import { Logo, Panorama, Identity } from "../components/Brand";
+import { Logo } from "../components/Brand";
+import { Studio } from "../components/Studio";
 import { type AppModel } from "../hooks/useCarZip";
 
 export function Login(props: Pick<AppModel, "err" | "error" | "load">) {
@@ -9,11 +10,10 @@ export function Login(props: Pick<AppModel, "err" | "error" | "load">) {
   const [reveal, see] = useState(false),
     [waiting, signing] = useState(false);
   return (
-    <main className="alpineLogin">
-      <Panorama />
+    <main className="garageLogin">
       <section className="loginArt">
         <Logo />
-        <Identity />
+        <Studio />
       </section>
       <form
         className="box login"

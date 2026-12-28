@@ -1,11 +1,11 @@
 import {
   List,
-  Coins,
+  ChartPie,
   CodeXml,
   Wrench,
   Fuel,
   BookOpen,
-  House,
+  CarFront,
   Images,
   Activity,
   SlidersHorizontal,
@@ -24,16 +24,7 @@ export const tabs = [
     "Доработки",
     "Файлы",
   ],
-  icons = [House, BookOpen, Coins, Images, Activity, List, FolderOpen],
-  navLabels = [
-    "Обзор",
-    "Журнал",
-    "Финансы",
-    "Галерея",
-    "Логи",
-    "Доработки",
-    "Файлы",
-  ];
+  icons = [CarFront, BookOpen, ChartPie, Images, Activity, List, FolderOpen];
 export const marks = [
   Fuel,
   Wrench,
@@ -43,5 +34,3 @@ export const marks = [
   BookOpen,
   CalendarDays,
 ];
-export const CAR = import.meta.env.BASE_URL + "images/alpine-phone.webp",
-  WIDE = import.meta.env.BASE_URL + "images/alpine-wide.webp";

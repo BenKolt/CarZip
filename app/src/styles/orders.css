@@ -34,8 +34,8 @@ dialog.orderShade {
   display: flex;
   flex-direction: column;
   gap: 0;
-  background: linear-gradient(145deg, #172e4a, #0b1c31 85%);
-  border: 1px solid #c8dfff38;
+  background: linear-gradient(145deg, #1e2228, #14171c 85%);
+  border: 1px solid #d8dfe838;
   box-shadow: 0 40px 130px #000b;
 }
 .orderSheet .orderHead {
@@ -47,8 +47,8 @@ dialog.orderShade {
   padding: 0 var(--pad);
   height: 132px;
   isolation: isolate;
-  background: #10233b url(/images/alpine-wide.webp) right 25px center/510px auto
-    no-repeat;
+  background: #14171c url(/images/eclipse-front.webp) right 25px center/510px
+    auto no-repeat;
 }
 .orderHead:before {
   content: "";
@@ -58,13 +58,13 @@ dialog.orderShade {
   background:
     linear-gradient(
       90deg,
-      #12273f 0%,
-      #12273ff5 37%,
+      #14171c 0%,
+      #14171cf5 37%,
       transparent 73%,
       transparent 89%,
-      #10233b 97%
+      #14171c 97%
     ),
-    linear-gradient(0deg, #132943, transparent 26%, transparent 86%, #10233b63);
+    linear-gradient(0deg, #14171c, transparent 26%, transparent 86%, #14171c63);
 }
 .orderHead h2 {
   font-size: 30px;
@@ -75,7 +75,7 @@ dialog.orderShade {
 .orderHead .orderKicker {
   font-size: 11px;
   font-weight: 800;
-  color: #d0def5;
+  color: #e2e6ed;
   letter-spacing: 1.4px;
   display: flex;
   align-items: center;
@@ -89,11 +89,11 @@ dialog.orderShade {
   transform: skewX(-26deg);
   background: linear-gradient(
     90deg,
-    #1cd0fc 30%,
+    var(--y) 30%,
     transparent 30% 35%,
-    #1260ea 35% 65%,
+    #fff7c0 35% 65%,
     transparent 65% 70%,
-    #f12350 70%
+    #ffe34a 70%
   );
 }
 .orderClose {
@@ -104,12 +104,12 @@ dialog.orderShade {
   height: 38px;
   width: 38px;
   border-radius: 50%;
-  background: #081528a8;
+  background: #0c0e12a8;
   border: 1px solid var(--line);
   backdrop-filter: blur(10px);
 }
 .orderClose:hover {
-  background: #264162;
+  background: #2a2d32;
 }
 .orderShade article.orderSheet form {
   display: flex;
@@ -123,7 +123,7 @@ dialog.orderShade {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #91a7ca52 transparent;
+  scrollbar-color: #d8dfe852 transparent;
   scroll-padding-bottom: 16px;
   padding: 22px var(--pad) 16px;
 }
@@ -155,7 +155,7 @@ dialog.orderShade {
 .orderSheet.box label,
 .costHeading {
   display: block;
-  color: #cad8eb;
+  color: #e2e6ed;
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
@@ -169,8 +169,8 @@ dialog.orderShade {
   max-width: 100%;
   height: 46px;
   color: #f5f8ff;
-  background: #061426b5;
-  border: 1px solid #b5d1f52e;
+  background: #0c0e12b5;
+  border: 1px solid #d8dfe82e;
   padding: 10px 12px;
   font-size: 16px;
   font-weight: 580;
@@ -180,12 +180,12 @@ dialog.orderShade {
 }
 .orderShade article.orderSheet input:not([hidden]):focus,
 .orderShade article.orderSheet textarea:focus {
-  border-color: #abc3ff;
-  box-shadow: 0 0 0 3px #a5c3ff18;
+  border-color: #bec5ce;
+  box-shadow: 0 0 0 3px #d8dfe818;
 }
 .orderSheet ::placeholder {
   font-weight: 500;
-  color: #899cb6;
+  color: #adb5c2;
   font-size: 14px;
 }
 .orderShade article.orderSheet textarea {
@@ -213,34 +213,34 @@ dialog.orderShade {
   min-width: 0;
   padding: 4px;
   border-radius: 15px;
-  background: #061425b0;
-  border: 1px solid #b2d0fc26;
+  background: #0c0e12b0;
+  border: 1px solid #d8dfe826;
 }
 .orderModes button {
   border-radius: 11px;
-  color: #b8c8dd;
+  color: #e2e6ed;
   height: 39px;
   font-size: 14px;
   gap: 7px;
   letter-spacing: -0.18px;
 }
 .orderModes button[aria-pressed="true"] {
-  background: linear-gradient(145deg, #375982, #2a4771);
+  background: var(--sheen), #24272b;
   box-shadow:
-    inset 0 0 0 1px #bad9ff40,
-    0 2px 6px #030e2050;
+    inset 0 0 0 1px #d8dfe840,
+    0 2px 6px #0c0e1250;
   color: #fff;
 }
 .orderModes button[aria-pressed="true"] svg {
-  color: #bdd8ff;
+  color: #e2e6ed;
 }
 .orderSheet .orderModes .otherKinds {
   display: grid;
   place-items: center;
   position: relative;
   border-radius: 13px;
-  background: #a5c7f312;
-  border: 1px solid #bad7ff24;
+  background: #d8dfe812;
+  border: 1px solid #d8dfe824;
   min-width: 40px;
   height: 43px;
   overflow: hidden;
@@ -260,7 +260,7 @@ dialog.orderShade {
   border-radius: 14px;
 }
 .intake.drag {
-  outline: 2px dashed #b6dafe;
+  outline: 2px dashed #e2e6ed;
   outline-offset: 3px;
 }
 .importActions {
@@ -278,24 +278,24 @@ dialog.orderShade {
 }
 .scan .fileButton,
 .scan .pasteButton {
-  background: #91b8ff0e;
+  background: #d8dfe80e;
   color: #eef6ff;
-  border: 1px solid #aac9fc3b;
+  border: 1px solid #d8dfe83b;
   border-radius: 15px;
 }
 .scan .fileButton {
-  border: 1px dashed #aecbff8c;
-  background: linear-gradient(135deg, #82aff424, #8abaff0a);
+  border: 1px dashed #d8dfe88c;
+  background: linear-gradient(135deg, #d8dfe824, #d8dfe80a);
   gap: 11px;
   text-align: left;
 }
 .scan .fileButton > svg,
 .scan .pasteButton > svg:first-child {
-  color: #adccff;
+  color: #bec5ce;
 }
 .scan .fileButton small {
   display: block;
-  color: #b3caeb;
+  color: #bec5ce;
   font-size: 11.5px;
   margin-top: 4px;
   font-weight: 550;
@@ -312,7 +312,7 @@ dialog.orderShade {
 .orderChips button:hover,
 .orderDetails > button:hover,
 .otherKinds:hover {
-  background: #9fbfff23;
+  background: #d8dfe823;
   color: white;
 }
 .orderSheet .paper,
@@ -323,7 +323,7 @@ dialog.orderShade {
   font-size: 13px;
   margin-top: 8px;
   padding-left: 10px;
-  background: #86acde0d;
+  background: #d8dfe80d;
   border-radius: 12px;
 }
 .paper img {
@@ -353,7 +353,7 @@ dialog.orderShade {
   font-size: 12px;
 }
 .orderSheet .scanInfo {
-  color: #c8daf4;
+  color: #e2e6ed;
   line-height: 1.4;
   padding: 8px 10px;
 }
@@ -390,14 +390,14 @@ dialog.orderShade {
   text-overflow: ellipsis;
   max-width: 100%;
   font-size: 12px;
-  color: #c9dcf9;
+  color: #e2e6ed;
   font-weight: 570;
   letter-spacing: -0.08px;
   line-height: 1.25;
   min-height: 33px;
   padding: 5px 11px;
-  background: #a4baff12;
-  border: 1px solid #b4cff529;
+  background: #d8dfe812;
+  border: 1px solid #d8dfe829;
   border-radius: 22px;
 }
 .shopChips button {
@@ -414,7 +414,7 @@ dialog.orderShade {
   right: 0;
   padding: 0 1px 0 7px;
   height: 34px;
-  color: #afcaff;
+  color: #ffea69;
   gap: 4px;
   font-size: 12px;
   line-height: 1;
@@ -427,15 +427,15 @@ dialog.orderShade {
   font-weight: 720;
 }
 .orderShade article.orderSheet #orderSum[readonly] {
-  color: #bee0ff;
-  background: #91baff1c;
+  color: #e2e6ed;
+  background: #d8dfe81c;
 }
 .breakdown {
-  border-left: 2px solid #adcaff75;
+  border-left: 2px solid #ffea6975;
   padding-left: 9px;
 }
 .orderDetails {
-  border-top: 1px solid #c7e0ff22;
+  border-top: 1px solid #d8dfe822;
   margin-top: 20px;
   padding-top: 8px;
 }
@@ -465,19 +465,19 @@ dialog.orderShade {
   align-items: center;
   gap: 10px;
   flex: none;
-  border-top: 1px solid #c8dfff20;
-  background: #0d1d32;
+  border-top: 1px solid #d8dfe820;
+  background: #14171c;
 }
 .orderShade article.orderSheet .stickySave {
   position: static;
   flex: 1;
   height: 50px;
   border-radius: 15px;
-  background: linear-gradient(110deg, #b3ccff, #9daffc);
-  color: #091d39;
+  background: linear-gradient(110deg, #ffea69, #ffdb2e);
+  color: #0c0e12;
   box-shadow:
     inset 0 1px #ffffff57,
-    0 4px 17px #76a3ff17;
+    0 4px 17px #d8dfe817;
   font-size: 16px;
 }
 .orderSheet .stickySave:hover {
@@ -521,7 +521,7 @@ dialog.orderShade {
   .orderShade article.orderSheet {
     width: min(100%, 520px);
     border: 0;
-    border-top: 1px solid #bcd8ff30;
+    border-top: 1px solid #d8dfe830;
     max-height: calc(100% - max(10px, env(safe-area-inset-top)));
     border-radius: 23px 23px 0 0;
   }
@@ -534,18 +534,18 @@ dialog.orderShade {
     background:
       linear-gradient(
         90deg,
-        #12273f 0%,
-        #11253deb 30%,
+        #14171c 0%,
+        #14171ceb 30%,
         transparent 62%,
         transparent 91%,
-        #10233b 99%
+        #14171c 99%
       ),
       linear-gradient(
         0deg,
-        #162d48,
+        #1e2228,
         transparent 27%,
         transparent 80%,
-        #091e378c
+        #0c0e128c
       );
   }
   .orderHead .orderKicker {
@@ -556,7 +556,7 @@ dialog.orderShade {
   .orderHead h2 {
     font-size: 23px;
     max-width: 51vw;
-    text-shadow: 0 2px 8px #081628;
+    text-shadow: 0 2px 8px #0c0e12;
   }
   .orderClose {
     top: 9px;
@@ -673,11 +673,11 @@ dialog.orderShade {
 }
 .orderChips button[aria-pressed="true"] {
   color: white;
-  background: #9fbfff29;
-  border-color: #aac6ff80;
+  background: #d8dfe829;
+  border-color: #ffea6980;
 }
 .orderShade article.orderSheet .reasonBlock input:focus {
-  border-color: #aac6ff;
+  border-color: #ffea69;
 }
 /* Activity feed */
 .page1.wrap {
@@ -685,15 +685,15 @@ dialog.orderShade {
 }
 .page1 .heading .newOrder {
   height: 44px;
-  background: linear-gradient(115deg, #b2ccff, #9daffc);
+  background: linear-gradient(115deg, #ffea69, #ffdb2e);
   border-radius: 14px;
-  color: #0a1e36;
+  color: #14171c;
   font-size: 14px;
   font-weight: 750;
 }
 .journalTools {
   position: relative;
-  color: #b1c6e5;
+  color: #bec5ce;
   margin: 0 0 12px;
 }
 .journalTools > svg,
@@ -711,14 +711,14 @@ dialog.orderShade {
 .journalTools input[type="search"]:not([hidden]) {
   padding: 12px 42px;
   border-radius: 14px;
-  background: #08172996;
+  background: #0c0e1296;
   box-shadow: 0 1px 0 #ffffff08;
-  border-color: #c3dfff2b;
+  border-color: #d8dfe82b;
   font-size: 16px;
 }
 .journalTools input::placeholder {
   font-size: 14px;
-  color: #adbed7;
+  color: #bec5ce;
 }
 .journalTools input::-webkit-search-cancel-button {
   display: none;
@@ -736,20 +736,20 @@ dialog.orderShade {
   gap: 6px;
 }
 .journalFilter button {
-  border: 1px solid #c1d9ff22;
-  background: #adcaff0b;
+  border: 1px solid #d8dfe822;
+  background: #ffea690b;
   white-space: nowrap;
   min-height: 38px;
   justify-content: center;
-  color: #c9d8ed;
+  color: #e2e6ed;
   font-size: 13px;
   border-radius: 22px;
   padding: 8px 14px;
 }
 .journalFilter .active {
-  color: #0a1c33;
-  border-color: #aac6ff;
-  background: #b4ccff;
+  color: #14171c;
+  border-color: #ffea69;
+  background: #e2e6ed;
 }
 .journalFilter .allFilters {
   display: none;
@@ -761,7 +761,7 @@ dialog.orderShade {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #adbfdb;
+  color: #bec5ce;
   gap: 12px;
   margin: 22px 0 6px;
   font-weight: 600;
@@ -780,7 +780,7 @@ dialog.orderShade {
 .monthHeading:before {
   content: "";
   height: 1px;
-  background: #cbe1ff21;
+  background: #d8dfe821;
   flex: 1;
   order: 1;
 }
@@ -791,7 +791,7 @@ dialog.orderShade {
 .journalEmpty {
   padding: 42px 10px;
   text-align: center;
-  color: #bfcee5;
+  color: #e2e6ed;
 }
 .journalEmpty button {
   margin: 12px auto;
@@ -803,8 +803,8 @@ dialog.orderShade {
 }
 section.orderCard {
   padding: 0 18px 16px;
-  border: 1px solid #c6ddff29;
-  background: linear-gradient(115deg, #203752, #112740);
+  border: 1px solid #d8dfe829;
+  background: linear-gradient(115deg, #2a2d32, #14171c);
   border-radius: 18px;
   overflow-wrap: anywhere;
   box-shadow: 0 8px 30px #040e1c20;
@@ -816,11 +816,11 @@ section.orderCard .row {
   border: 0;
 }
 .orderCard .row > svg {
-  color: #b4cbe9;
+  color: #e2e6ed;
 }
 .orderCard .row i {
-  background: #a5c7ff1a;
-  color: #b3cbff;
+  background: #ffea691a;
+  color: #ffea69;
   flex: none;
 }
 .orderCard .row .entryPrice {
@@ -834,7 +834,7 @@ section.orderCard .row {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #c2d7fc;
+  color: #e2e6ed;
   font-size: 13px;
   font-weight: 600;
 }
@@ -845,7 +845,7 @@ section.orderCard .row {
 .serviceNotes {
   margin-top: 13px;
   padding: 13px 0 0;
-  border-top: 1px solid #d5e7ff1e;
+  border-top: 1px solid #d8dfe81e;
   display: grid;
   gap: 10px;
 }
@@ -859,7 +859,7 @@ section.orderCard .row {
 .costLines {
   font-size: 13px;
   line-height: 1.45;
-  color: #afc2dd;
+  color: #bec5ce;
   font-weight: 550;
 }
 .serviceNotes span {
@@ -875,7 +875,7 @@ section.orderCard .row {
 }
 .costLines b {
   margin-left: 3px;
-  color: #e0eaff;
+  color: #e2e6ed;
 }
 .orderDocs {
   display: flex;
@@ -887,15 +887,15 @@ section.orderCard .row {
   max-width: 100%;
   margin: 0;
   min-height: 40px;
-  background: #08193175;
-  border: 1px solid #cadfff20;
-  color: #d4e4ff;
+  background: #0c0e1275;
+  border: 1px solid #d8dfe820;
+  color: #e2e6ed;
   gap: 8px;
   font-size: 13px;
   border-radius: 12px;
 }
 .orderDocs .doc:hover {
-  background: #37557a;
+  background: #2a2d32;
 }
 .orderDocs .doc span {
   white-space: nowrap;

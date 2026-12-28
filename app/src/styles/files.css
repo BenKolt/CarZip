@@ -1,29 +1,3 @@
-/* Keep seven destinations visible without scrolling the navigation. */
-@media (max-width: 840px) {
-  header nav {
-    display: grid;
-    grid-template-columns: 1fr 1.04fr 1.15fr 1.04fr 0.95fr 1.3fr 1fr;
-    gap: 0;
-    padding-inline: 3px;
-  }
-  header nav button {
-    font-size: clamp(8px, 2.44vw, 12px);
-    letter-spacing: -0.08px;
-  }
-}
-@media (min-width: 841px) and (max-width: 1120px) {
-  header nav {
-    gap: clamp(9px, 1.42vw, 16px);
-  }
-  header nav button {
-    font-size: clamp(12px, 1.38vw, 14px);
-  }
-}
-@media (min-width: 1121px) {
-  header nav {
-    gap: clamp(19px, 2.1vw, 36px);
-  }
-}
 /* A native input covers the label, so Safari gets a direct tap. */
 .nativePicker,
 .libraryPick {
@@ -75,7 +49,7 @@
   display: block;
 }
 .orderSheet .intake .paperHint {
-  color: #aabed9;
+  color: #bec5ce;
   font-size: 11.5px;
   margin: 6px 0 0 1px;
 }
@@ -88,9 +62,9 @@
   justify-content: center;
   min-height: 40px;
   border-radius: 11px;
-  background: #a5c4ff0d;
-  color: #b5ccff;
-  border: 1px solid #aacfff24;
+  background: #d8dfe80d;
+  color: #e2e6ed;
+  border: 1px solid #d8dfe824;
   font-size: 13px;
 }
 @media (max-width: 374px) {
@@ -112,14 +86,14 @@
   font-size: clamp(24px, 3vw, 30px);
 }
 .fileCabinet {
-  --file-text: #adbfdf;
+  --file-text: #bec5ce;
   color: #f5f8ff;
 }
 .fileDrop {
   background:
-    linear-gradient(112deg, #183255 5%, #18385cdd 44%, #0a1e35a6),
-    url(/images/alpine-wide.webp) center 22% / cover;
-  border: 1px solid #b2d0ff41;
+    linear-gradient(112deg, #1e2228 5%, #1e2228dd 44%, #14171ca6),
+    url(/images/eclipse-front.webp) center 22% / cover;
+  border: 1px solid #d8dfe841;
   border-radius: 22px;
   display: flex;
   align-items: center;
@@ -128,7 +102,7 @@
   gap: 20px;
 }
 .fileDrop.over {
-  outline: 2px dashed #b6dafe;
+  outline: 2px dashed #e2e6ed;
 }
 .filePrompt {
   display: flex;
@@ -140,12 +114,12 @@
   width: 54px;
   height: 54px;
   border-radius: 17px;
-  color: #bed3fc;
+  color: #e2e6ed;
   display: grid;
   place-items: center;
   flex: none;
-  background: linear-gradient(145deg, #8eb5fc35, #94bfff11);
-  box-shadow: inset 0 0 0 1px #b4d2ff28;
+  background: linear-gradient(145deg, #d8dfe835, #d8dfe811);
+  box-shadow: inset 0 0 0 1px #d8dfe828;
 }
 .filePrompt h3,
 .noFiles h3 {
@@ -155,7 +129,7 @@
 }
 .filePrompt p {
   margin-top: 4px;
-  color: #cfddf7;
+  color: #e2e6ed;
   font-size: 13px;
 }
 .fileDrop .yellow {
@@ -163,8 +137,8 @@
   align-items: center;
   gap: 9px;
   min-height: 48px;
-  color: #10243f;
-  background: linear-gradient(110deg, #b3ccff, #9daffc);
+  color: #14171c;
+  background: linear-gradient(110deg, #ffea69, #ffdb2e);
   border-radius: 14px;
   cursor: pointer;
 }
@@ -201,16 +175,16 @@
   padding: 8px 16px;
   justify-content: center;
   font-size: 13px;
-  background: #adcaff0b;
+  background: #ffea690b;
   border: 1px solid var(--line);
   border-radius: 22px;
-  color: #cbdbf5;
+  color: #e2e6ed;
   white-space: nowrap;
 }
 .fileFilters button[aria-pressed="true"] {
-  color: #0a1c33;
-  border-color: #aac6ff;
-  background: #b4ccff;
+  color: #14171c;
+  border-color: #ffea69;
+  background: #e2e6ed;
 }
 .fileList {
   display: grid;
@@ -219,9 +193,9 @@
   align-items: start;
 }
 .fileCard {
-  background: linear-gradient(135deg, #203751, #11263e);
+  background: linear-gradient(135deg, #2a2d32, #14171c);
   border-radius: 18px;
-  border: 1px solid #c6ddff29;
+  border: 1px solid #d8dfe829;
   min-width: 0;
   padding: 13px 10px 13px 15px;
 }
@@ -267,15 +241,15 @@
   width: 42px;
   height: 44px;
   justify-content: center;
-  color: #c5dafa;
+  color: #e2e6ed;
   flex: none;
   border-radius: 12px;
 }
 .fileAction:hover {
-  background: #c9dcff16;
+  background: #d8dfe816;
 }
 .removeFile {
-  color: #c6d1e2;
+  color: #e2e6ed;
 }
 .removeFile:hover {
   color: #ffb598;
@@ -285,7 +259,7 @@
   width: 100%;
   margin-top: 11px;
   padding-top: 12px;
-  color: #b7d1ff;
+  color: #e2e6ed;
   font-size: 12px;
   gap: 7px;
   text-align: left;
@@ -306,7 +280,7 @@
   padding: clamp(32px, 8vh, 80px) 20px;
 }
 .noFiles svg {
-  color: #a7c7ff;
+  color: #bec5ce;
   margin-bottom: 4px;
 }
 .noFiles p {
@@ -321,14 +295,14 @@
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: #031324ac;
+  background: #0c0e12ac;
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
 }
 .fileBusy span {
   padding: 18px 30px;
-  background: #1a3350;
+  background: #1e2228;
   border: 1px solid var(--line);
   border-radius: 20px;
   font-weight: 600;

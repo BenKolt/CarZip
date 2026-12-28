@@ -1,4 +1,5 @@
 import {
+  ChartNoAxesCombined,
   Heart,
   ClipboardList,
   Plus,
@@ -7,8 +8,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { fmt, money, spent, kinds } from "../domain/garage";
-import { Panorama, Identity } from "../components/Brand";
-import { ExpenseCurve, ServiceRing } from "../components/DashboardCharts";
+import { Studio } from "../components/Studio";
+import { ExpenseCurve, ServiceMeter } from "../components/DashboardCharts";
 import { type AppModel } from "../hooks/useCarZip";
 import { EntryList } from "../components/EntryList";
 
@@ -34,38 +35,40 @@ export function Dashboard(props: AppModel) {
 
   return (
     <>
-      <section className="alpineHero">
-        <Panorama photo={cover ? d.photos[0] : undefined} />
-        <div className="alpineBody">
-          <Identity />
-          <button
-            className="openGallery"
-            aria-label="Открыть галерею"
-            onClick={() => nav(3)}
-          />
-          <button
-            className="mileage"
-            aria-label="Изменить пробег"
-            onClick={() => show("Пробег")}
-          >
-            {d.km ? fmt(d.km) + " км" : "Указать пробег"}
-            <Pencil />
-          </button>
-          <div className="alpineShortcuts">
-            <button className="fillFuel" onClick={() => record()}>
-              <Fuel />
-              Заправка
-            </button>
-            <button onClick={() => record(undefined, "Ремонт")}>
-              <ClipboardList />
-              Заказ-наряд
-            </button>
-          </div>
+      <Studio photo={cover ? d.photos[0] : undefined} gallery={() => nav(3)} />
+      <div className="instruments">
+        <button
+          className="mileage"
+          aria-label="Изменить пробег"
+          onClick={() => show("Пробег")}
+        >
+          {d.km ? (
+            <>
+              {fmt(d.km)} <small>км</small>
+            </>
+          ) : (
+            <span className="text-2xl">Указать пробег</span>
+          )}
+          <Pencil />
+        </button>
+        <div className="ruler" aria-hidden="true">
+          {Array.from({ length: 41 }, (_, i) => (
+            <i key={i} />
+          ))}
         </div>
-      </section>
-      <div className="alpineBody">
+        <div className="shortcuts">
+          <button className="fillFuel" onClick={() => record()}>
+            <Fuel />
+            Заправка
+          </button>
+          <button onClick={() => record(undefined, "Ремонт")}>
+            <ClipboardList />
+            Заказ-наряд
+          </button>
+        </div>
+
         <div className="overviewTiles">
-          <ServiceRing
+          <ServiceMeter
             target={closest}
             left={left}
             interval={
@@ -76,32 +79,35 @@ export function Dashboard(props: AppModel) {
             open={() => show("Карта ТО")}
           />
           <button className="glassTile outlays" onClick={() => nav(2)}>
-            <span>За месяц</span>
+            <span className="metricTitle">
+              <ChartNoAxesCombined />
+              За месяц
+              <ChevronRight />
+            </span>
             <strong className={spent(monthRows) >= 100000 ? "dense" : ""}>
               {money(spent(monthRows))}
             </strong>
             <ExpenseCurve days={days} />
           </button>
-          <button
-            className="glassTile fuelStat"
-            onClick={() => {
-              nav(1);
-              choose(kinds[0]);
-            }}
-          >
-            <span>
-              <Fuel />
-              Средний расход
-            </span>
-            <strong>{avg ? avg + " л / 100 км" : "—"}</strong>
-            <span className="fuelHint">
-              {avg ? "Между полными баками" : "Нужны две полные заправки"}
-            </span>
-            <span className="fuelRate">
-              АИ-95+ <b>{prices["95+"].toFixed(2).replace(".", ",")} ₽/л</b>
-            </span>
+
+          <button className="fuelRate" onClick={() => show("Цены и владение")}>
+            <Fuel />
+            АИ-95+ <b>{prices["95+"].toFixed(2).replace(".", ",")} ₽/л</b>
+            <ChevronRight />
           </button>
         </div>
+        <button
+          className="fuelRate average"
+          onClick={() => {
+            nav(1);
+            choose(kinds[0]);
+          }}
+        >
+          <Fuel />
+          Средний расход
+          <b>{avg ? avg + " л / 100 км" : "Нужны две полные заправки"}</b>
+          <ChevronRight />
+        </button>
         <div className="extras">
           <button
             onClick={() => {
