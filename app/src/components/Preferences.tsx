@@ -1,3 +1,4 @@
+import { validChoice } from "../domain/fuel";
 import { PhotoUpload } from "./PhotoUpload";
 
 import { type Doc, type Entry } from "../domain/types";
@@ -18,8 +19,8 @@ export function Preferences(
     (doc.added === undefined || typeof doc.added === "string");
   return (
     <>
-      <button className="yellow" onClick={() => show("Цены и владение")}>
-        Цены на бензин и владение
+      <button className="yellow" onClick={() => show("АЗС и цены")}>
+        АЗС, цены и владение
       </button>
       <p>BMW F20 · 2017 · B38 · 136 л.с. в стоке · АКПП</p>
       <p>
@@ -51,6 +52,7 @@ export function Preferences(
               const v = JSON.parse(await e.target.files![0].text());
               if (
                 !Number.isInteger(v.km) ||
+                !validChoice(v.fuelSource) ||
                 (v.documents !== undefined &&
                   (!Array.isArray(v.documents) ||
                     !v.documents.every(validDoc))) ||

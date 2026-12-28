@@ -1,6 +1,7 @@
+import { FuelPreferences } from "./FuelPrices";
 import { OrderEditor } from "./OrderEditor";
 import { Pencil, X, Trash2 } from "lucide-react";
-import { grades, decimal, fmt, money, today } from "../domain/garage";
+import { fmt, money } from "../domain/garage";
 import { type AppModel } from "../hooks/useCarZip";
 import { EntryForm } from "./EntryForm";
 import { Preferences } from "./Preferences";
@@ -22,71 +23,11 @@ export function Dialog(props: AppModel) {
     uploading,
     items,
     wishes,
-    prices,
   } = props;
   if (props.service && popup.includes("запись"))
     return <OrderEditor {...props} />;
   const panels: Record<string, React.ReactNode> = {
-    "Цены и владение": (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget),
-            prices: Record<string, number> = {};
-          for (const g of grades) {
-            const v = String(f.get(g));
-            if (v) {
-              if (!(decimal(v) > 0 && Number.isFinite(decimal(v))))
-                return alert("Проверь цену " + g);
-              prices[g] = decimal(v);
-            }
-          }
-          if (!prices["95+"]) return alert("Укажи цену 95+");
-          save({
-            ...d,
-            prices,
-            purchase: String(f.get("purchase")),
-            initial: f.get("initial") ? Number(f.get("initial")) : undefined,
-          });
-        }}
-      >
-        <p>
-          Цена за литр в рублях. 95+ выбран по умолчанию. При новой заправке
-          цена обновляется по твоему вводу.
-        </p>
-        {grades.map((g) => (
-          <label key={g} className="rate">
-            АИ-{g}
-            <input
-              inputMode="decimal"
-              name={g}
-              placeholder="Не задана"
-              defaultValue={prices[g]}
-            />
-          </label>
-        ))}
-        <label>
-          Дата покупки
-          <input
-            type="date"
-            name="purchase"
-            max={today()}
-            defaultValue={d.purchase}
-          />
-        </label>
-        <label>
-          Пробег при покупке, км
-          <input
-            name="initial"
-            type="number"
-            min="0"
-            max={d.km || 9999999}
-            defaultValue={d.initial}
-          />
-        </label>
-        <button className="yellow">Сохранить</button>
-      </form>
-    ),
+    "АЗС и цены": <FuelPreferences {...props} />,
     "Карта ТО": (
       <>
         <button

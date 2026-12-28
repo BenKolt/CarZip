@@ -1,3 +1,4 @@
+import { useFuelCatalog } from "./useFuelCatalog";
 import { amount } from "../domain/orders";
 import { useState, useEffect } from "react";
 import { type Doc, type Entry, type Item, type Wish } from "../domain/types";
@@ -70,6 +71,7 @@ export function useCarZip() {
     [kept, keep] = useState<Doc[]>([]),
     [uploading, transfer] = useState(false),
     [search, query] = useState("");
+  const feed = useFuelCatalog(Boolean(user));
   const summary = summarize(d, period);
   const { rows, prices } = summary;
   const pump = type === kinds[0],
@@ -249,7 +251,13 @@ export function useCarZip() {
       if (
         await save({
           ...d,
-          prices: pump && !edit ? { ...prices, [r.grade!]: r.rate! } : d.prices,
+          prices:
+            pump &&
+            !edit &&
+            d.fuelSource?.mode === "manual" &&
+            s("priceMode") === "manual"
+              ? { ...prices, [r.grade!]: r.rate! }
+              : d.prices,
           km: type === "План" ? d.km : Math.max(km, d.km),
           rows: next,
         })
@@ -293,6 +301,7 @@ export function useCarZip() {
   }
   return {
     ...summary,
+    feed,
     library,
     libraryProgress,
     addDocuments,

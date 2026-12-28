@@ -29,7 +29,6 @@ export const start: Data = {
 };
 export const grades = ["95+", "92", "95", "100"];
 export const pricesOf = (d: Data): Record<string, number> => ({
-  "95+": 75.09,
   ...d.prices,
 });
 export const decimal = (s: string) => Number(s.replace(",", "."));

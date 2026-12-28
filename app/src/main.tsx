@@ -8,6 +8,7 @@ import "./styles/modifications.css";
 import "./styles/orders.css";
 import "./styles/files.css";
 import "./styles/alpine.css";
+import "./styles/fuel.css";
 createRoot(document.getElementById("root")!).render(
   <>
     <Updates />

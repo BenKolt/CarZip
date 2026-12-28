@@ -14,6 +14,7 @@ export function EntryForm(
     | "busy"
     | "uploading"
     | "pump"
+    | "feed"
     | "mod"
     | "coding"
     | "deleteRow"
@@ -59,7 +60,11 @@ export function EntryForm(
             </select>
           )}
           {pump && (
-            <Pump d={d} r={edit?.type === kinds[0] ? edit : undefined} />
+            <Pump
+              feed={props.feed}
+              d={d}
+              r={edit?.type === kinds[0] ? edit : undefined}
+            />
           )}
           {(!pump || edit) && (
             <label>

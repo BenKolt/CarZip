@@ -1,3 +1,4 @@
+import type { FuelChoice } from "./fuel";
 export type Doc = { path: string; name: string; size?: number; added?: string };
 export type Entry = {
   change?: Change;
@@ -39,6 +40,7 @@ export type Wish = {
 export type Extra = {
   documents?: Doc[];
   targetStart?: number;
+  fuelSource?: FuelChoice;
   prices?: Record<string, number>;
   items?: Item[];
   wishes?: Wish[];

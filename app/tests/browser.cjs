@@ -47,6 +47,37 @@ async function check() {
       wishes: [{ id: "b", price: 200, name: "Тест", image: "", url: "" }],
       unknown: { keep: true },
     };
+    const feed = {
+      source_date: new Date().toISOString().slice(0, 10),
+      checked_at: new Date().toISOString(),
+      stations: [
+        {
+          id: 55284,
+          number: "141",
+          address: "Адлерский р-н, г. Сочи, ул. Авиационная, 17/6",
+          prices: { "95+": 79.4, 92: 70.1, 95: 76.3, 100: 101.3 },
+        },
+        {
+          id: 55286,
+          number: "269",
+          address: "г. Сочи, Красная Поляна, ул. Защитников Кавказа, 80а",
+          prices: { "95+": 79.4, 95: 76.3 },
+        },
+        {
+          id: 300,
+          number: "888",
+          address: "г. Тест, ул. Примерная",
+          prices: { "95+": 81.3 },
+        },
+        {
+          id: 400,
+          number: "999",
+          address: "Тест без Пульсара",
+          prices: { 95: 76.3 },
+        },
+      ],
+    };
+    let offline = false;
     let record = { revision: 12, payload: structuredClone(initial) },
       writes = 0,
       uploads = 0,
@@ -67,6 +98,15 @@ async function check() {
         return fs.existsSync(loc) ? r.fulfill({ path: loc }) : r.abort();
       }
       if (!url.hostname.endsWith(".supabase.co")) return r.abort();
+      if (
+        url.pathname === "/rest/v1/fuel_catalog" &&
+        url.searchParams.get("region") === "eq.23" &&
+        q.method() === "GET"
+      ) {
+        if (offline)
+          return r.fulfill({ status: 503, json: { message: "offline" } });
+        return r.fulfill({ json: [feed] });
+      }
       if (url.pathname === "/auth/v1/token") {
         logins++;
         return r.fulfill({ json: session });
@@ -177,7 +217,7 @@ async function check() {
     await click("article [aria-label=Закрыть]");
     await click(".fillFuel");
     await fill("litres", "10");
-    assert.equal(await field("sum").inputValue(), "750.90");
+    assert.equal(await field("sum").inputValue(), "794.00");
     await save();
     assert.equal(record.revision, 13);
     assert.equal(record.payload.rows[0].grade, "95+");
@@ -534,9 +574,115 @@ async function check() {
     await p.reload();
     await click(".circle");
     assert.deepEqual(await backup(), record.payload);
+    // The automatic price source is a preference, not a bulk edit of old receipts.
+    const closePanel = () => click("article [aria-label=Закрыть]");
+    const button = (label) =>
+      p
+        .locator("article")
+        .getByRole("button", { name: label, exact: true })
+        .click();
+    await button("АЗС, цены и владение");
+    await p.waitForSelector(".mainQuote");
+    assert.match(await p.innerText(".priceBoard"), /2 из 3/);
+    await button("Моя АЗС");
+    await p.fill(".azsPicker input", "Авиационная");
+    assert.equal(await p.locator(".stationOption").count(), 1);
+    for (const width of [320, 375, 390, 430, 768, 1440]) {
+      await p.setViewportSize({ width, height: 844 });
+      assert.equal(
+        await p
+          .locator("article")
+          .evaluate((el) => el.scrollWidth > el.clientWidth + 1),
+        false,
+      );
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await click(".stationOption");
+    const prior = structuredClone(record.payload);
+    await save();
+    assert.equal(record.payload.fuelSource.id, 55284);
+    const { fuelSource, ...rest } = record.payload;
+    assert.deepEqual(rest, prior);
+    await gotoTab("Обзор");
+    await p.reload();
+    await p.waitForSelector(".fuelTile");
+    assert.match(await p.innerText(".fuelTile"), /141/);
+    await click(".fillFuel");
+    await fill("sum", "794");
+    assert.equal(await field("litres").inputValue(), "10");
+    await button("95");
+    assert.equal(await field("rate").inputValue(), "76,30");
+    await button("95+");
+    await click(".pumpToggle");
+    await button("Моя АЗС");
+    await p.fill(".azsPicker input", "999");
+    await click(".stationOption");
+    assert.equal(await field("rate").inputValue(), "");
+    await click(".pumpToggle");
+    await button("Моя АЗС");
+    await p.fill(".azsPicker input", "Поляна");
+    await click(".stationOption");
+    assert.equal(await field("rate").inputValue(), "79,40");
+    await fill("rate", "80,55");
+    assert.equal(await field("sum").inputValue(), "794");
+    assert.equal(
+      await field("litres").inputValue(),
+      String(Number((794 / 80.55).toFixed(3))),
+    );
+    await fill("litres", "10");
+    await fill("rate", "80,55");
+    assert.equal(await field("sum").inputValue(), "805.50");
+    await save();
+    assert.equal(record.payload.rows[0].rate, 80.55);
+    assert.equal(record.payload.fuelSource.id, 55284);
+    assert.deepEqual(record.payload.prices, initial.prices);
+    assert.equal(record.payload.rows[1].sum, prior.rows[0].sum);
+    const beforeRefresh = writes;
+    feed.stations[0].prices["95+"] = 81.25;
+    await p.reload();
+    await p.waitForFunction(() =>
+      document.querySelector(".fuelTile")?.textContent.includes("81,25"),
+    );
+    await click(".fillFuel");
+    assert.equal(await field("rate").inputValue(), "81,25");
+    await closePanel();
+    await gotoTab("Журнал");
+    await p
+      .locator(".page1 .row")
+      .filter({ hasText: "Заправка" })
+      .first()
+      .click();
+    assert.equal(await field("rate").inputValue(), "80.55");
+    await closePanel();
+    await gotoTab("Обзор");
+    offline = true;
+    await p.reload();
+    await click(".fuelTile");
+    await p.getByText(/Нет связи с каталогом/).waitFor();
+    assert.match(await p.innerText(".priceBoard"), /81,25/);
+    await closePanel();
+    offline = false;
+    feed.source_date = "2020-01-01";
+    await p.evaluate(() => localStorage.removeItem("carzip:rosneft:23:v1"));
+    await p.reload();
+    await p.getByText("Цены устарели", { exact: true }).waitFor();
+    await click(".fillFuel");
+    assert.equal(await field("rate").inputValue(), "");
+    await closePanel();
+    assert.equal(writes, beforeRefresh);
+    await click(".fuelTile");
+    await button("Вручную");
+    assert.equal(await field("95+").inputValue(), "75,09");
+    await fill("95+", "81,50");
+    await save();
+    await click(".fillFuel");
+    await fill("litres", "10");
+    assert.equal(await field("sum").inputValue(), "815.00");
+    await closePanel();
+    assert.equal(record.payload.fuelSource.mode, "manual");
     assert.deepEqual(errors, []);
     console.log(
-      "PASS Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
+      "PASS Rosneft prices, station settings, manual, offline, Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
     );
   } finally {
     await browser.close();

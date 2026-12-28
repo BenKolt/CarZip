@@ -14,7 +14,8 @@ import { parseOrder } from "../src/domain/orders.ts";
 test("Existing local storage, default fuel and custom prices", () => {
   assert.equal(key, "f20-os-v1");
   assert.deepEqual(grades, ["95+", "92", "95", "100"]);
-  assert.equal((decimal("10,0") * pricesOf(start)["95+"]).toFixed(2), "750.90");
+  assert.equal(pricesOf(start)["95+"], undefined);
+  assert.equal(decimal("10,0"), 10);
   assert.equal(pricesOf({ ...start, prices: { "95+": 78 } })["95+"], 78);
 });
 test("Legacy records, plans, full tank intervals and next service", () => {

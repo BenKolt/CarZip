@@ -1,0 +1,326 @@
+/* Fuel pricing, shared by settings and the one-receipt override. */
+.fuelTile {
+  text-align: left;
+  line-height: 1.22;
+}
+.fuelTile span {
+  color: white;
+  min-width: 0;
+}
+.fuelTile small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 560;
+  margin-top: 3px;
+}
+.fuelTile b {
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+.fuelTile > svg:first-child,
+.azsRegion svg,
+.mainQuote > svg,
+.selectedStation > svg:first-child,
+.pumpToggle > svg:first-child {
+  color: var(--y);
+}
+.fuelTile > svg,
+.pumpToggle svg,
+.stationOption svg {
+  flex-shrink: 0;
+}
+.fuelSettings,
+.pumpOptions,
+.azsPicker {
+  min-width: 0;
+}
+.azsRegion,
+.mainQuote,
+.feedStatus,
+.stationOption,
+.pumpToggle,
+.feedStatus a,
+.azsPicker label,
+.towns {
+  display: flex;
+  align-items: center;
+}
+.azsRegion {
+  gap: 7px;
+  color: #d9dce2;
+  font-size: 13px;
+  font-weight: 650;
+  margin-top: -5px;
+}
+.fuelModes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #05060977;
+}
+.fuelModes button {
+  justify-content: center;
+  height: 39px;
+  font-size: 13px;
+  letter-spacing: -0.15px;
+  color: #c5c7ce;
+  border-radius: 12px;
+}
+.fuelModes button[aria-pressed="true"] {
+  color: var(--y);
+  background: var(--sheen), #ffffff0d;
+  box-shadow: var(--edge);
+}
+.priceBoard {
+  padding: 16px;
+  border: 1px solid #ffffff20;
+  background:
+    radial-gradient(ellipse at 2% 5%, #f8d92c0c, transparent 58%), var(--sheen),
+    #0b0d12aa;
+  border-radius: 18px;
+  box-shadow: var(--edge);
+}
+.mainQuote {
+  font-size: 15px;
+  font-weight: 740;
+  gap: 8px;
+  letter-spacing: -0.3px;
+}
+.priceBoard .mainQuote strong {
+  margin: 0 0 0 auto;
+  line-height: 1.2;
+  font-size: clamp(18px, 5.25vw, 23px);
+  color: var(--y);
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+.priceBoard small,
+.azsPicker > small,
+.pumpOptions > small,
+.pumpSource > small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.otherQuotes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  gap: 4px;
+}
+.otherQuotes span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+.otherQuotes span + span {
+  border-left: 1px solid var(--line);
+}
+.otherQuotes b {
+  display: block;
+  font-size: 13px;
+  letter-spacing: -0.4px;
+  color: #fff;
+  margin-top: 4px;
+}
+.feedStatus {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  gap: 10px;
+  justify-content: space-between;
+}
+.feedStatus a {
+  display: inline-flex;
+  color: white;
+  gap: 2px;
+  vertical-align: bottom;
+}
+.feedStatus span {
+  display: block;
+  color: #ffdc91;
+}
+.reloadPrices {
+  color: #dfe3ed;
+  border: 1px solid var(--line);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  justify-content: center;
+}
+.ownerFields {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.ownerFields summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ownerFields label {
+  display: block;
+  margin-top: 14px;
+}
+.manualPrices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.azsPicker label {
+  position: relative;
+}
+.azsPicker label svg {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+article.box .azsPicker label input[type="search"] {
+  font-size: 16px;
+  margin: 0;
+  padding: 10px 12px 10px 37px;
+  color: white;
+  width: 100%;
+  min-width: 0;
+}
+.towns {
+  gap: 6px;
+  margin: 9px 0 12px;
+  flex-wrap: wrap;
+}
+.towns button {
+  border: 1px solid #ffffff24;
+  background: #ffffff06;
+  min-height: 33px;
+  padding: 4px 10px;
+  border-radius: 24px;
+  color: #d9dce3;
+  font-size: 12px;
+}
+.azsList {
+  max-height: min(32dvh, 278px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.azsList p {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.stationOption {
+  width: 100%;
+  text-align: left;
+  padding: 13px 0;
+  gap: 10px;
+  font-size: 14px;
+  min-height: 54px;
+}
+.stationOption span {
+  flex: 1;
+  min-width: 0;
+}
+.stationOption small {
+  display: block;
+  margin: 3px 0 0;
+  color: #b9bdc6;
+  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.stationOption b {
+  font-size: 13px;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+  color: var(--y);
+}
+.stationOption + .stationOption {
+  border-top: 1px solid var(--line);
+}
+.stationOption.selectedStation {
+  padding: 12px;
+  border-radius: 15px;
+  background: #ffffff06;
+  border: 1px solid var(--line);
+}
+.pumpSource {
+  min-width: 0;
+}
+.pumpToggle {
+  width: 100%;
+  text-align: left;
+  gap: 7px;
+  color: #e3e5e9;
+  font-size: 12px;
+  min-height: 34px;
+  letter-spacing: -0.1px;
+}
+.pumpToggle span {
+  flex: 1;
+}
+.pumpToggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.pumpOptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.pumpOptions > small {
+  margin: 0;
+}
+.pumpSource > small {
+  color: #ffe59d;
+}
+article.box form:has(.pumpSource) {
+  gap: 11px;
+}
+article.box form:has(.pumpSource) .rate {
+  margin: 0;
+}
+@media (max-width: 375px) {
+  .fuelTile {
+    gap: 6px;
+    padding: 10px;
+  }
+  .fuelTile b {
+    font-size: 13px;
+  }
+  .fuelTile small {
+    font-size: 10px;
+  }
+  .priceBoard {
+    padding: 12px 9px;
+  }
+  .mainQuote {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .otherQuotes b,
+  .fuelModes button,
+  .towns button {
+    font-size: 11px;
+  }
+  .towns button {
+    padding-inline: 7px;
+  }
+  .fuelModes {
+    gap: 2px;
+  }
+  .stationOption {
+    gap: 6px;
+  }
+}

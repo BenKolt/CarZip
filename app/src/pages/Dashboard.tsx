@@ -1,3 +1,4 @@
+import { FuelTile } from "../components/FuelPrices";
 import {
   ChartNoAxesCombined,
   Heart,
@@ -28,7 +29,6 @@ export function Dashboard(props: AppModel) {
     near,
     closest,
     left,
-    prices,
     monthRows,
     days,
   } = props;
@@ -90,11 +90,7 @@ export function Dashboard(props: AppModel) {
             <ExpenseCurve days={days} />
           </button>
 
-          <button className="fuelRate" onClick={() => show("Цены и владение")}>
-            <Fuel />
-            АИ-95+ <b>{prices["95+"].toFixed(2).replace(".", ",")} ₽/л</b>
-            <ChevronRight />
-          </button>
+          <FuelTile {...props} />
         </div>
         <button
           className="fuelRate average"
