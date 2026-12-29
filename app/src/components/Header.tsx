@@ -75,7 +75,11 @@ export function Header({
     <>
       <header className={page ? "innerHeader" : "homeHeader"}>
         <div className="wrap flex items-center justify-between">
-          <button className="brand" onClick={() => nav(0)}>
+          <button
+            className="brand"
+            aria-label="CarZip, на главную"
+            onClick={() => nav(0)}
+          >
             <Logo />
           </button>
           <div className="flex items-center gap-2">

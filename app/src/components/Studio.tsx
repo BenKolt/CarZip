@@ -12,6 +12,9 @@ export function Studio({
   photo?: string;
   gallery?: () => void;
 }) {
+  // Keep the first view sharp. Fetch small neighbours only after it loads,
+  // then keep each full-size angle once the driver has actually opened it.
+  const [loaded, setLoaded] = useState<string[]>([]);
   const [lit, power] = useState(true);
   const [full, zoom] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
@@ -82,86 +85,125 @@ export function Studio({
       </svg>
 
       <div className="car" {...gestures}>
-        <div className="slides" ref={strip}>
-          {views.map((src, i) => (
-            <div
-              key={src === photo ? "personal" : src}
-              className={"shot panorama" + (src === photo ? " personal" : "")}
-              aria-hidden={i !== index}
-            >
-              <img
-                src={src}
-                draggable={false}
-                fetchPriority={i === 0 ? "high" : "low"}
-                alt={
-                  src === photo
-                    ? "Фото моей BMW"
-                    : src === front
-                      ? "BMW F20 спереди"
-                      : "BMW F20 сзади"
-                }
-              />
-              {src === front ? (
-                <svg
-                  viewBox="0 0 1536 1024"
-                  className="lamp"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <radialGradient id="light">
-                      <stop stopColor="#ffcf07" stopOpacity=".85" />
-                      <stop offset="1" stopColor="#ffb400" stopOpacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <g fill="url(#light)">
-                    <ellipse cx="494" cy="588" rx="194" ry="99" opacity=".53" />
-                    <ellipse cx="118" cy="587" rx="74" ry="58" opacity=".6" />
-                    <ellipse cx="337" cy="986" rx="210" ry="88" opacity=".37" />
-                    <ellipse cx="48" cy="874" rx="80" ry="33" opacity=".4" />
-                  </g>
-                  <g
-                    fill="none"
-                    stroke="#ffe028"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+        <div
+          className="slides"
+          aria-live="polite"
+          aria-atomic="true"
+          ref={strip}
+        >
+          {views.map((src, i) => {
+            const original = i === 0 || i === index || loaded.includes(src);
+            const preview =
+              src === front
+                ? "images/eclipse-front-preview.webp"
+                : "images/eclipse-rear-preview.webp";
+            return (
+              <div
+                key={src === photo ? "personal" : src}
+                className={"shot panorama" + (src === photo ? " personal" : "")}
+                aria-hidden={i !== index}
+              >
+                {(original || loaded.length > 0) && (
+                  <img
+                    src={original ? src : import.meta.env.BASE_URL + preview}
+                    onLoad={
+                      original && !loaded.includes(src)
+                        ? () =>
+                            setLoaded((old) =>
+                              old.includes(src) ? old : [...old, src],
+                            )
+                        : undefined
+                    }
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (src !== photo && !img.src.endsWith(preview))
+                        img.src = import.meta.env.BASE_URL + preview;
+                    }}
+                    draggable={false}
+                    fetchPriority={i === index ? "high" : "low"}
+                    alt={
+                      src === photo
+                        ? "Фото моей BMW"
+                        : src === front
+                          ? "BMW F20 спереди"
+                          : "BMW F20 сзади"
+                    }
+                  />
+                )}
+                {src === front ? (
+                  <svg
+                    viewBox="0 0 1536 1024"
+                    className="lamp"
+                    aria-hidden="true"
                   >
-                    <use href="#dr" strokeWidth="14" className="lampBlur" />
-                    <use href="#dr" strokeWidth="9" />
-                    <use href="#dr" stroke="#ffffab" strokeWidth="4" />
-                  </g>
-                </svg>
-              ) : src === rear ? (
-                <svg
-                  viewBox="0 0 1536 1024"
-                  className="lamp tail"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <radialGradient id="ruby">
-                      <stop stopColor="#ff1000" stopOpacity=".7" />
-                      <stop offset="1" stopColor="red" stopOpacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <g fill="url(#ruby)">
-                    <ellipse cx="989" cy="515" rx="215" ry="98" />
-                    <ellipse cx="1408" cy="511" rx="117" ry="80" />
-                    <ellipse
-                      cx="1133"
-                      cy="974"
-                      rx="236"
-                      ry="101"
-                      opacity=".44"
-                    />
-                  </g>
-                  <g fill="none" stroke="#f30c02">
-                    <use href="#tl" strokeWidth="19" className="lampBlur" />
-                    <use href="#tl" strokeWidth="8" />
-                    <use href="#tl" stroke="#ffb29c" strokeWidth="3" />
-                  </g>
-                </svg>
-              ) : null}
-            </div>
-          ))}
+                    <defs>
+                      <radialGradient id="light">
+                        <stop stopColor="#ffcf07" stopOpacity=".85" />
+                        <stop offset="1" stopColor="#ffb400" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <g fill="url(#light)">
+                      <ellipse
+                        cx="494"
+                        cy="588"
+                        rx="194"
+                        ry="99"
+                        opacity=".53"
+                      />
+                      <ellipse cx="118" cy="587" rx="74" ry="58" opacity=".6" />
+                      <ellipse
+                        cx="337"
+                        cy="986"
+                        rx="210"
+                        ry="88"
+                        opacity=".37"
+                      />
+                      <ellipse cx="48" cy="874" rx="80" ry="33" opacity=".4" />
+                    </g>
+                    <g
+                      fill="none"
+                      stroke="#ffe028"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <use href="#dr" strokeWidth="14" className="lampBlur" />
+                      <use href="#dr" strokeWidth="9" />
+                      <use href="#dr" stroke="#ffffab" strokeWidth="4" />
+                    </g>
+                  </svg>
+                ) : src === rear ? (
+                  <svg
+                    viewBox="0 0 1536 1024"
+                    className="lamp tail"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <radialGradient id="ruby">
+                        <stop stopColor="#ff1000" stopOpacity=".7" />
+                        <stop offset="1" stopColor="red" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <g fill="url(#ruby)">
+                      <ellipse cx="989" cy="515" rx="215" ry="98" />
+                      <ellipse cx="1408" cy="511" rx="117" ry="80" />
+                      <ellipse
+                        cx="1133"
+                        cy="974"
+                        rx="236"
+                        ry="101"
+                        opacity=".44"
+                      />
+                    </g>
+                    <g fill="none" stroke="#f30c02">
+                      <use href="#tl" strokeWidth="19" className="lampBlur" />
+                      <use href="#tl" strokeWidth="8" />
+                      <use href="#tl" stroke="#ffb29c" strokeWidth="3" />
+                    </g>
+                  </svg>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
         {!personal && (
           <h1 aria-label="BMW 1 Series F20">
@@ -209,7 +251,7 @@ export function Studio({
         )}
         <button
           className="angles"
-          aria-label="Сменить ракурс"
+          aria-label={"Сменить ракурс, " + (index + 1) + " из " + views.length}
           onClick={() => step()}
         >
           {views.map((_, i) => (

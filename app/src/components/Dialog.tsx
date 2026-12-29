@@ -204,7 +204,7 @@ export function Dialog(props: AppModel) {
         {wishes.map((w) => (
           <section className="unit" key={w.id}>
             {w.image?.startsWith("data:image/jpeg;base64,") && (
-              <img src={w.image} />
+              <img src={w.image} alt="" loading="lazy" decoding="async" />
             )}
             <button
               className="rate"

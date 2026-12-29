@@ -56,8 +56,13 @@ export function EntryList({ entries, filter, openDoc, record }: Props) {
               <span className="flex-1 truncate">
                 {r.title}
                 <small>
-                  {date} · {fmt(r.km)} км
-                  {r.litres ? " · " + fmt(r.litres) + " л" : ""}
+                  {date} · {fmt(r.km)}&nbsp;км
+                  {r.litres ? (
+                    <span className="whitespace-nowrap">
+                      {" "}
+                      · {fmt(r.litres)}&nbsp;л
+                    </span>
+                  ) : null}
                 </small>
               </span>
               <span className="entryPrice">

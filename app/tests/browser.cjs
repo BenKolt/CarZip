@@ -185,6 +185,36 @@ async function check() {
       "photo",
     );
 
+    // The full-size rear photo is only needed after changing angles.
+    await p.waitForFunction(() => {
+      const preview = document.querySelector(".shot[aria-hidden=true] img");
+      return preview?.naturalWidth > 0 && preview.naturalWidth <= 480;
+    });
+    assert.equal(
+      await p.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .some((r) => r.name.endsWith("/eclipse-rear.webp")),
+      ),
+      false,
+    );
+    const checkTargets = async (selector) => {
+      const small = await p
+        .locator(selector)
+        .evaluateAll((els) =>
+          els
+            .filter(
+              (el) =>
+                el.offsetWidth &&
+                el.offsetHeight &&
+                (el.offsetWidth < 44 || el.offsetHeight < 44),
+            )
+            .map((el) => el.getAttribute("aria-label") || el.innerText),
+        );
+      assert.deepEqual(small, []);
+    };
+    await checkTargets("header button, .page0 button, .dock button");
+
     // A short drag follows the pointer, then returns to the same photo.
     const hero = await p.locator(".stage .car").boundingBox();
     const x = hero.x + hero.width / 2,
@@ -218,6 +248,11 @@ async function check() {
     assert.match(
       await p.getAttribute(".cinema .shot[aria-hidden=false] img", "src"),
       /eclipse-rear/,
+    );
+    await p.waitForFunction(
+      () =>
+        document.querySelector(".cinema .shot[aria-hidden=false] img")
+          ?.naturalWidth > 480,
     );
     await p.keyboard.press("Escape");
     await p.waitForSelector(".stage > .studio");
@@ -385,6 +420,7 @@ async function check() {
       .locator(".journalFilter")
       .getByText("Заказ-наряды", { exact: true })
       .click();
+    await checkTargets(".journalFilter button, .page1 .newOrder");
     assert.equal(await p.locator(".orderCard").count(), 2);
     await p.fill(".journalTools input", "масла");
     assert.equal(await p.locator(".orderCard").count(), 1);
@@ -409,10 +445,12 @@ async function check() {
     };
     await gotoTab("Доработки");
     await p.waitForSelector(".page5 .changes");
+    await checkTargets(".changeTools .filters button");
     await gotoTab("Финансы");
     await p.waitForSelector(".page2");
     await gotoTab("Файлы");
     await p.waitForSelector(".fileCard");
+    await checkTargets(".fileFilters button, .fileAction, .fileHelp summary");
     assert.equal(await p.locator(".fileCard").count(), 1);
     const openPicker = async (selector) => {
       const [picker] = await Promise.all([

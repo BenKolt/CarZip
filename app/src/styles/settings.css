@@ -28,7 +28,7 @@ dialog.shade {
   width: 44px;
   height: 44px;
   justify-content: center;
-  color: #e7e9ef;
+  color: var(--secondary);
   border-radius: 50%;
 }
 .panelControl:first-child {
@@ -40,7 +40,7 @@ dialog.shade {
 }
 .panelControl:hover,
 .panelControl:focus-visible {
-  background: #ffffff0b;
+  background: var(--control-active);
 }
 .preferences,
 .settingsDetail {
@@ -128,7 +128,7 @@ dialog.shade {
   font-size: 14px;
   line-height: 1.35;
   min-height: 46px;
-  color: #eceff3;
+  color: var(--secondary);
   border-color: var(--line);
 }
 .shade article.box .upload:hover {

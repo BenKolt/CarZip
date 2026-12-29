@@ -39,7 +39,7 @@
   border-radius: 13px;
 }
 .orderSheet .intake .nativePicker {
-  color: #eaf1ff;
+  color: var(--text);
   letter-spacing: -0.22px;
 }
 .orderSheet .intake .nativePicker svg {
@@ -49,7 +49,7 @@
   display: block;
 }
 .orderSheet .intake .paperHint {
-  color: #bec5ce;
+  color: var(--label);
   font-size: 11.5px;
   margin: 6px 0 0 1px;
 }
@@ -60,11 +60,11 @@
   gap: 8px;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 11px;
-  background: #d8dfe80d;
-  color: #e2e6ed;
-  border: 1px solid #d8dfe824;
+  background: var(--control-fill);
+  color: var(--secondary);
+  border: 1px solid var(--line);
   font-size: 13px;
 }
 @media (max-width: 374px) {
@@ -86,8 +86,7 @@
   font-size: clamp(24px, 3vw, 30px);
 }
 .fileCabinet {
-  --file-text: #bec5ce;
-  color: #f5f8ff;
+  color: var(--text);
 }
 .fileDrop {
   background:
@@ -102,7 +101,7 @@
   gap: 20px;
 }
 .fileDrop.over {
-  outline: 2px dashed #e2e6ed;
+  outline: 2px dashed var(--secondary);
 }
 .filePrompt {
   display: flex;
@@ -114,12 +113,12 @@
   width: 54px;
   height: 54px;
   border-radius: 17px;
-  color: #e2e6ed;
+  color: var(--secondary);
   display: grid;
   place-items: center;
   flex: none;
-  background: linear-gradient(145deg, #d8dfe835, #d8dfe811);
-  box-shadow: inset 0 0 0 1px #d8dfe828;
+  background: linear-gradient(145deg, #d8dfe835, var(--control-active));
+  box-shadow: inset 0 0 0 1px var(--control-edge);
 }
 .filePrompt h3,
 .noFiles h3 {
@@ -129,7 +128,7 @@
 }
 .filePrompt p {
   margin-top: 4px;
-  color: #e2e6ed;
+  color: var(--secondary);
   font-size: 13px;
 }
 .fileDrop .yellow {
@@ -137,9 +136,9 @@
   align-items: center;
   gap: 9px;
   min-height: 48px;
-  color: #14171c;
+  color: var(--ink);
   background: var(--gold);
-  border-radius: 14px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 .fileDrop .yellow:hover {
@@ -147,12 +146,13 @@
 }
 .fileHelp {
   font-size: 13px;
-  color: var(--file-text);
-  margin: 14px 0 24px;
+  color: var(--label);
+  margin: 3px 0 14px;
 }
 .fileHelp summary {
   cursor: pointer;
-  min-height: 25px;
+  min-height: 44px;
+  padding-block: 11px;
   line-height: 1.6;
 }
 .fileHelp p {
@@ -171,14 +171,14 @@
   margin-bottom: 18px;
 }
 .fileFilters button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   justify-content: center;
   font-size: 13px;
-  background: #ffffff06;
+  background: var(--control-fill);
   border: 1px solid var(--line);
   border-radius: 22px;
-  color: #e2e6ed;
+  color: var(--secondary);
   white-space: nowrap;
 }
 .fileFilters button[aria-pressed="true"] {
@@ -193,9 +193,9 @@
   align-items: start;
 }
 .fileCard {
-  background: linear-gradient(135deg, #2a2d32, #14171c);
-  border-radius: 18px;
-  border: 1px solid #d8dfe829;
+  background: linear-gradient(135deg, var(--control-hover), var(--ink));
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--control-edge);
   min-width: 0;
   padding: 13px 10px 13px 15px;
 }
@@ -232,34 +232,38 @@
 }
 .fileName small {
   display: block;
-  color: var(--file-text);
+  color: var(--label);
   font-size: 11.5px;
   font-weight: 540;
   margin-top: 3px;
 }
 .fileAction {
-  width: 42px;
+  width: 44px;
   height: 44px;
   justify-content: center;
-  color: #e2e6ed;
+  color: var(--secondary);
   flex: none;
   border-radius: 12px;
 }
 .fileAction:hover {
-  background: #d8dfe816;
+  background: var(--line);
 }
 .removeFile {
-  color: #e2e6ed;
+  color: var(--secondary);
 }
 .removeFile:hover {
   color: #ffb598;
+}
+.fileMain,
+.linkedOrder {
+  min-height: 44px;
 }
 .linkedOrder {
   border-top: 1px solid var(--line);
   width: 100%;
   margin-top: 11px;
   padding-top: 12px;
-  color: #e2e6ed;
+  color: var(--secondary);
   font-size: 12px;
   gap: 7px;
   text-align: left;
@@ -280,7 +284,7 @@
   padding: clamp(32px, 8vh, 80px) 20px;
 }
 .noFiles svg {
-  color: #bec5ce;
+  color: var(--label);
   margin-bottom: 4px;
 }
 .noFiles p {
@@ -289,7 +293,7 @@
 }
 .noFiles button {
   color: var(--y);
-  min-height: 42px;
+  min-height: 44px;
 }
 .fileBusy {
   position: fixed;
@@ -333,7 +337,7 @@
     height: 47px;
   }
   .fileHelp {
-    margin: 12px 0 17px;
+    margin: 1px 0 7px;
   }
   .fileDrop .yellow {
     font-size: 15px;
@@ -352,9 +356,6 @@
   .fileGlyph {
     height: 42px;
     width: 36px;
-  }
-  .fileAction {
-    width: 39px;
   }
 }
 @media (max-width: 350px) {

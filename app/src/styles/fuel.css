@@ -17,7 +17,7 @@
   font-size: 14px;
   font-weight: 650;
   line-height: 1.28;
-  color: #fafbfc;
+  color: var(--text);
 }
 .fuelRate > svg {
   flex: none;
@@ -46,7 +46,7 @@
 }
 .fuelRate > svg:last-child {
   margin: 0;
-  color: #a8afb9;
+  color: var(--muted);
 }
 .average {
   border-top: 1px solid var(--line);
@@ -60,7 +60,7 @@
 }
 .average b {
   font-size: 14px;
-  color: #fafbfc;
+  color: var(--text);
 }
 @media (hover: hover) {
   .fuelRate:hover > svg:last-child,
@@ -141,12 +141,12 @@
   min-height: 44px;
   font-size: 13px;
   letter-spacing: -0.15px;
-  color: #c5c7ce;
+  color: var(--label);
   border-radius: 12px;
 }
 .fuelModes button[aria-pressed="true"] {
   color: var(--y);
-  background: var(--sheen), #ffffff0d;
+  background: var(--sheen), var(--control-active);
   box-shadow: var(--edge);
 }
 .priceBoard {
@@ -155,7 +155,7 @@
   background:
     radial-gradient(ellipse at 2% 5%, #f8d92c0c, transparent 58%), var(--sheen),
     #0b0d12aa;
-  border-radius: 18px;
+  border-radius: var(--panel-radius);
   box-shadow: var(--edge);
 }
 .mainQuote {
@@ -215,16 +215,18 @@
 }
 .feedStatus a {
   display: inline-flex;
+  min-height: 44px;
+  margin-block: -12px;
   color: white;
   gap: 2px;
-  vertical-align: bottom;
+  vertical-align: middle;
 }
 .feedStatus span {
   display: block;
   color: #ffdc91;
 }
 .reloadPrices {
-  color: #dfe3ed;
+  color: var(--secondary);
   border: 1px solid var(--line);
   width: 44px;
   height: 44px;
@@ -260,8 +262,8 @@ article.box .azsPicker label input[type="search"] {
   flex-wrap: wrap;
 }
 .towns button {
-  border: 1px solid #ffffff24;
-  background: #ffffff06;
+  border: 1px solid var(--control-edge);
+  background: var(--control-fill);
   min-height: 44px;
   padding: 4px 10px;
   border-radius: 24px;
@@ -294,7 +296,7 @@ article.box .azsPicker label input[type="search"] {
 .stationOption small {
   display: block;
   margin: 3px 0 0;
-  color: #b9bdc6;
+  color: var(--muted);
   line-height: 1.4;
   font-size: 12px;
   font-weight: 500;
@@ -312,7 +314,7 @@ article.box .azsPicker label input[type="search"] {
 .stationOption.selectedStation {
   padding: 12px;
   border-radius: 15px;
-  background: #ffffff06;
+  background: var(--control-fill);
   border: 1px solid var(--line);
 }
 .pumpSource {
@@ -323,12 +325,12 @@ article.box .azsPicker label input[type="search"] {
   text-align: left;
   gap: 10px;
   padding: 8px 12px;
-  color: #f6f7fa;
+  color: var(--text);
   min-height: 48px;
   letter-spacing: -0.01em;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
-  background: #ffffff06;
+  background: var(--control-fill);
 }
 .pumpToggle:hover,
 .pumpToggle[aria-expanded="true"] {
@@ -359,7 +361,7 @@ article.box .azsPicker label input[type="search"] {
 .fullTank {
   min-height: 44px;
   cursor: pointer;
-  color: #f0f1f3;
+  color: var(--text);
 }
 .fullTank input[role="switch"] {
   flex: none;

@@ -9,7 +9,7 @@
   border: 1px solid var(--line);
   padding: 4px;
   border-radius: 16px;
-  background: #090b0ece;
+  background: var(--field);
   margin-bottom: 16px;
 }
 .financePeriod button {
@@ -18,10 +18,10 @@
   border-color: transparent;
   font-size: 14px;
   min-height: 44px;
-  color: #c8ccd4;
+  color: var(--label);
 }
 .financePeriod button.active {
-  background: var(--sheen), #ffffff0d;
+  background: var(--sheen), var(--control-active);
   border-color: transparent;
   box-shadow: var(--edge);
   color: var(--y);
@@ -83,7 +83,7 @@
 }
 .ownership summary b {
   font-weight: 660;
-  color: #eef0f4;
+  color: var(--secondary);
   overflow-wrap: anywhere;
 }
 .ownership summary svg,
@@ -114,14 +114,14 @@
 }
 .ownerRates dt,
 .sumLine span {
-  color: #ced1d9;
+  color: var(--label);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .sumLine b,
 .ownerRates dd {
   font-weight: 680;
-  color: #f6f7fa;
+  color: var(--text);
   flex-shrink: 0;
   max-width: 60%;
   overflow-wrap: anywhere;
@@ -172,7 +172,7 @@
   min-width: 44px;
   gap: 9px;
   font-size: 12px;
-  color: #ccc;
+  color: var(--label);
 }
 .stats .bars i {
   width: 34px;
