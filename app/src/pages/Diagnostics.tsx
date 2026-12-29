@@ -20,6 +20,7 @@ export function Diagnostics(
       </p>
       <input
         type="file"
+        aria-label="Загрузить CSV из BimmerLink"
         accept=".csv"
         onChange={async (e) => {
           const f = e.target.files?.[0];
@@ -44,7 +45,11 @@ export function Diagnostics(
       />
       {cols.length > 0 && (
         <>
-          <select value={col} onChange={(e) => channel(+e.target.value)}>
+          <select
+            aria-label="Параметр лога"
+            value={col}
+            onChange={(e) => channel(+e.target.value)}
+          >
             {cols.map((c, i) => (
               <option value={i} key={i}>
                 {c}
@@ -53,9 +58,14 @@ export function Diagnostics(
           </select>
           {vals.length > 1 ? (
             <>
-              <svg viewBox="0 0 800 220" className="w-full">
+              <svg
+                role="img"
+                aria-label={cols[col]}
+                viewBox="0 0 800 220"
+                className="w-full"
+              >
                 <polyline
-                  stroke="#a3bcff"
+                  stroke="var(--y)"
                   strokeWidth="2"
                   fill="none"
                   points={vals

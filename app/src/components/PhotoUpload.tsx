@@ -6,7 +6,7 @@ export function PhotoUpload({ upload }: Pick<AppModel, "upload">) {
       <Camera />
       Добавить фото
       <input
-        hidden
+        className="fileButtonInput"
         type="file"
         accept="image/*"
         onChange={(e) => {

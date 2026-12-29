@@ -1,46 +1,80 @@
 import { money, spent, kinds } from "../domain/garage";
-import { Stats } from "../components/Stats";
+import { Stats, Ownership } from "../components/Stats";
 import { type AppModel } from "../hooks/useCarZip";
 import { EntryList } from "../components/EntryList";
 
-export function Finance(props: AppModel) {
-  const { d, period, range, actual, subset } = props;
+const periods = ["Этот месяц", "Этот год", "Всё время"];
 
+export function Finance(props: AppModel) {
+  const { d, period, range, actual, subset, show } = props;
+  const total = spent(subset);
+  const categories = kinds
+    .slice(0, -1)
+    .map((label) => {
+      const rows = subset.filter((r) => r.type === label);
+      return { label, amount: spent(rows), count: rows.length };
+    })
+    .filter((item) => item.count > 0);
   return (
     <>
-      <div className="filters">
-        {["Этот месяц", "Этот год", "Всё время"].map((k, i) => (
+      <div
+        className="filters financePeriod"
+        role="group"
+        aria-label="Период расходов"
+      >
+        {periods.map((k, i) => (
           <button
             key={k}
             className={period === i ? "active" : ""}
+            aria-pressed={period === i}
             onClick={() => range(i)}
           >
             {k}
           </button>
         ))}
       </div>
-      <Stats key={period} d={d} all={actual} rs={subset} />
-      <section className="box">
-        <p>За выбранный период</p>
-        <strong className="periodTotal" key={period}>
-          {money(spent(subset))}
-        </strong>
-        {kinds.slice(0, -1).map((k) => {
-          const n = spent(subset.filter((r) => r.type === k));
-          return (
-            <section className="mt-5" key={k}>
-              {k}
-              <span className="float-right">{money(n)}</span>
-              <div className="track">
-                <div
-                  style={{ width: (100 * n) / (spent(subset) || 1) + "%" }}
-                />
+      <div className="financeLayout">
+        <div className="financeOverview">
+          <section className="box totals">
+            <div role="status" aria-atomic="true" className="currentTotal">
+              <span className="sr-only">{periods[period]}</span>
+              <strong className="periodTotal" key={period}>
+                {money(total)}
+              </strong>
+            </div>
+            <Ownership
+              d={d}
+              all={actual}
+              period={period}
+              edit={() => show("Автомобиль")}
+            />
+            {categories.length ? (
+              <div className="categoryTotals">
+                {categories.map(({ label, amount }) => (
+                  <div key={label}>
+                    <div className="sumLine">
+                      <span>{label}</span>
+                      <b>{money(amount)}</b>
+                    </div>
+                    <div className="track" aria-hidden="true">
+                      <div
+                        style={{ width: (100 * amount) / (total || 1) + "%" }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-            </section>
-          );
-        })}
-      </section>
-      <EntryList {...props} entries={subset} />
+            ) : (
+              <p className="nothingSpent">За этот период расходов пока нет</p>
+            )}
+          </section>
+          <Stats key={period} rs={subset} />
+        </div>
+        <div className="financeRecords">
+          {!!subset.length && <h3>Записи за период</h3>}
+          <EntryList {...props} entries={subset} />
+        </div>
+      </div>
     </>
   );
 }

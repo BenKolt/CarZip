@@ -29,7 +29,7 @@
 }
 .changeActions button:hover,
 .changeCard:hover {
-  border-color: #ffea6977;
+  border-color: var(--accent-border);
 }
 .changeTools {
   display: flex;

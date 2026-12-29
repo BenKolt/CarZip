@@ -1,0 +1,227 @@
+.page2.wrap {
+  max-width: 1100px;
+}
+.page2 .financePeriod {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 460px);
+  gap: 4px;
+  border: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 16px;
+  background: #090b0ece;
+  margin-bottom: 16px;
+}
+.financePeriod button {
+  justify-content: center;
+  padding: 6px;
+  border-color: transparent;
+  font-size: 14px;
+  min-height: 44px;
+  color: #c8ccd4;
+}
+.financePeriod button.active {
+  background: var(--sheen), #ffffff0d;
+  border-color: transparent;
+  box-shadow: var(--edge);
+  color: var(--y);
+}
+.financeLayout,
+.financeOverview {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.financeOverview {
+  gap: 12px;
+}
+.financeOverview .box {
+  min-width: 0;
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  box-shadow: var(--edge);
+  padding: clamp(16px, 3vw, 24px);
+}
+.currentTotal {
+  min-width: 0;
+}
+.totals .periodTotal {
+  font-size: clamp(30px, 9vw, 42px);
+  margin: 0;
+  letter-spacing: -0.04em;
+  font-weight: 730;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.financeOverview summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.financeOverview summary::-webkit-details-marker {
+  display: none;
+}
+.financeOverview summary svg {
+  color: var(--muted);
+  flex: none;
+  transition: transform 0.2s ease-out;
+}
+.financeOverview details[open] summary svg {
+  transform: rotate(180deg);
+}
+.ownership summary {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.ownership summary b {
+  font-weight: 660;
+  color: #eef0f4;
+  overflow-wrap: anywhere;
+}
+.ownership summary svg,
+.stats summary svg {
+  margin-left: auto;
+}
+.ownership .setPurchase {
+  color: var(--y);
+  min-height: 44px;
+  font-size: 13px;
+  text-align: left;
+}
+.ownership .setPurchase svg {
+  flex: none;
+}
+.ownerRates {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  padding: 4px 0 9px;
+}
+.ownerRates > div,
+.sumLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.ownerRates dt,
+.sumLine span {
+  color: #ced1d9;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sumLine b,
+.ownerRates dd {
+  font-weight: 680;
+  color: #f6f7fa;
+  flex-shrink: 0;
+  max-width: 60%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.categoryTotals,
+.nothingSpent {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 2px;
+}
+.categoryTotals {
+  display: grid;
+  gap: 16px;
+  font-size: 14px;
+}
+.categoryTotals .track {
+  background: #ffffff14;
+}
+.categoryTotals .track div {
+  height: 5px;
+  background: var(--gold);
+}
+.financeOverview .stats {
+  padding-block: 6px;
+}
+.stats details[open] {
+  padding-bottom: 12px;
+}
+.stats summary,
+.topRepairs h4 {
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  overflow: auto;
+  padding: 10px 4px;
+  margin-bottom: 5px;
+}
+.bars button {
+  flex-direction: column;
+  justify-content: end;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 9px;
+  font-size: 12px;
+  color: #ccc;
+}
+.stats .bars i {
+  width: 34px;
+  background: var(--gold);
+  border-radius: 7px;
+}
+.bars button[aria-pressed="true"] i {
+  background: #fff;
+}
+.stats p {
+  font-size: 13px;
+}
+.topRepairs {
+  padding-block: 14px 12px;
+  border-top: 1px solid var(--line);
+}
+.topRepairs .sumLine {
+  margin-top: 10px;
+}
+.financeRecords {
+  min-width: 0;
+}
+.financeRecords h3 {
+  font-size: 18px;
+  font-weight: 690;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+@media (min-width: 920px) {
+  .financeLayout {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .page2 .financePeriod {
+    width: 40%;
+  }
+  .financeRecords h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .financePeriod button {
+    font-size: 12px;
+    padding: 3px;
+  }
+  .ownership summary {
+    font-size: 12px;
+  }
+  .categoryTotals {
+    font-size: 13px;
+  }
+}

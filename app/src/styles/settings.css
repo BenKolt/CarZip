@@ -1,0 +1,157 @@
+/* One header and one control size for all garage forms. */
+.shade > article.box {
+  padding: clamp(16px, 4.2vw, 24px);
+  gap: 16px;
+  max-height: min(94dvh, calc(100dvh - var(--inset) - var(--safe) - 16px));
+}
+dialog.shade {
+  padding-block: var(--inset) var(--safe);
+  background: #030507a1;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.shade .box > .panelHead {
+  margin: -7px -6px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panelHead h2 {
+  flex: 1;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.panelControl {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: #e7e9ef;
+  border-radius: 50%;
+}
+.panelControl:first-child {
+  margin-left: -10px;
+}
+.panelControl svg {
+  width: 22px;
+  height: 22px;
+}
+.panelControl:hover,
+.panelControl:focus-visible {
+  background: #ffffff0b;
+}
+.preferences,
+.settingsDetail {
+  display: grid;
+  min-width: 0;
+}
+.settingsDetail {
+  gap: 14px;
+}
+.settingsDetail p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.vehicleInfo b {
+  font-weight: 720;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.vehicleInfo p {
+  margin-top: 4px;
+}
+.shade .box:has(.preferences) {
+  gap: 6px;
+}
+.settingRow {
+  min-height: 68px;
+  padding: 12px 3px;
+  gap: 14px;
+  text-align: left;
+  justify-content: flex-start;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.settingRow + .settingRow {
+  border-top: 1px solid var(--line);
+}
+.settingRow svg {
+  flex: none;
+}
+.settingRow > svg:first-child {
+  color: var(--y);
+}
+.settingRow > svg:last-child {
+  color: var(--muted);
+  margin-left: auto;
+}
+.settingRow small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--muted);
+}
+.preferences .upload {
+  margin-top: 12px;
+  background: var(--sheen), #ffffff04;
+}
+.upload {
+  min-height: 44px;
+  position: relative;
+  overflow: hidden;
+  font-weight: 620;
+}
+.upload > svg {
+  color: var(--y);
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
+.upload:focus-within {
+  outline: 2px solid var(--y);
+  outline-offset: 3px;
+}
+.upload > .fileButtonInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+  opacity: 0;
+}
+.shade article.box .upload {
+  font-size: 14px;
+  line-height: 1.35;
+  min-height: 46px;
+  color: #eceff3;
+  border-color: var(--line);
+}
+.shade article.box .upload:hover {
+  color: var(--y);
+  border-color: var(--accent-border);
+}
+@media (max-width: 365px) {
+  .settingRow {
+    font-size: 14px;
+    gap: 10px;
+  }
+  .settingRow small {
+    font-size: 12px;
+  }
+  .shade > article.box {
+    gap: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .shade article.box form {
+    gap: 9px;
+  }
+  .shade .box > .panelHead {
+    margin-bottom: -4px;
+  }
+}

@@ -1,35 +1,135 @@
-import { validChoice } from "../domain/fuel";
+import { useState } from "react";
+import {
+  CarFront,
+  Check,
+  ChevronRight,
+  CircleUserRound,
+  Database,
+  Download,
+  Fuel,
+  LogOut,
+  Upload,
+} from "lucide-react";
+import { validChoice, shortSource, byRegion } from "../domain/fuel";
 import { PhotoUpload } from "./PhotoUpload";
-
 import { type Doc, type Entry } from "../domain/types";
 import { today, validChange, kinds } from "../domain/garage";
 import { db } from "../services/supabase";
 import { Updates } from "./Updates";
+import { FuelPreferences } from "./FuelPrices";
 import { type AppModel } from "../hooks/useCarZip";
 
-export function Preferences(
-  props: Pick<AppModel, "d" | "show" | "save" | "valid" | "upload">,
-) {
-  const { d, show, save, valid, upload } = props;
+const settings = [
+  { title: "Автомобиль", Icon: CarFront },
+  { title: "Топливо и АЗС", Icon: Fuel },
+  { title: "Данные и резервные копии", Icon: Database },
+  { title: "Аккаунт", Icon: CircleUserRound },
+] as const;
+export const isSettingsPage = (title: string) =>
+  settings.some((item) => item.title === title);
+type Props = Pick<
+  AppModel,
+  "d" | "popup" | "show" | "save" | "valid" | "upload" | "busy" | "feed"
+>;
+
+export function Preferences(props: Props) {
+  const { popup, show, d } = props;
+  if (popup === "Топливо и АЗС") return <FuelPreferences {...props} />;
+  if (popup === "Автомобиль") return <Vehicle {...props} />;
+  if (popup === "Данные и резервные копии") return <Backup {...props} />;
+  if (popup === "Аккаунт") return <Account />;
+  const source = d.fuelSource ?? byRegion;
+  const details = {
+    Автомобиль: "BMW F20 · 2017",
+    "Топливо и АЗС":
+      source.mode === "manual"
+        ? "Цены вручную"
+        : "Роснефть · " + shortSource(source),
+    "Данные и резервные копии": "Скачать или восстановить",
+    Аккаунт: db ? "Синхронизация и выход" : "Локальное хранение",
+  };
+  return (
+    <div className="preferences">
+      {settings.map(({ title, Icon }) => (
+        <button
+          key={title}
+          aria-label={title}
+          className="settingRow"
+          onClick={() => show(title)}
+        >
+          <Icon size={20} aria-hidden="true" />
+          <span>
+            {title}
+            <small>{details[title]}</small>
+          </span>
+          <ChevronRight size={17} aria-hidden="true" />
+        </button>
+      ))}
+      <Updates manual />
+    </div>
+  );
+}
+
+function Vehicle({ d, save, busy, upload }: Props) {
+  return (
+    <div className="settingsDetail">
+      <div className="vehicleInfo">
+        <b>BMW F20 · 2017</b>
+        <p>B38 · 136 л.с. в стоке · АКПП</p>
+      </div>
+      <PhotoUpload upload={upload} />
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const purchase = String(f.get("purchase") || "");
+          const initial = String(f.get("initial") || "");
+          const next = { ...d };
+          if (purchase !== (d.purchase || "")) next.purchase = purchase;
+          if (initial !== String(d.initial ?? ""))
+            next.initial = initial ? Number(initial) : undefined;
+          await save(next);
+        }}
+      >
+        <label>
+          Дата покупки
+          <input
+            type="date"
+            name="purchase"
+            max={today()}
+            defaultValue={d.purchase}
+          />
+        </label>
+        <label>
+          Пробег при покупке, км
+          <input
+            type="number"
+            name="initial"
+            min="0"
+            max={d.km || 9999999}
+            defaultValue={d.initial}
+          />
+        </label>
+        <button className="yellow stickySave" disabled={busy}>
+          <Check size={18} />
+          Сохранить
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function Backup({ d, save, valid }: Props) {
   const validDoc = (doc: Doc) =>
     doc &&
     valid(doc.path) &&
     typeof doc.name === "string" &&
     (doc.size === undefined || Number.isFinite(doc.size)) &&
     (doc.added === undefined || typeof doc.added === "string");
+
   return (
-    <>
-      <button className="yellow" onClick={() => show("АЗС и цены")}>
-        АЗС, цены и владение
-      </button>
-      <p>BMW F20 · 2017 · B38 · 136 л.с. в стоке · АКПП</p>
-      <p>
-        {db
-          ? "Supabase · обнови страницу для загрузки изменений"
-          : "Данные хранятся только в этом браузере. Скачай копию перед переносом или очисткой данных."}
-      </p>
-      <PhotoUpload upload={upload} />
-      <Updates manual />
+    <div className="settingsDetail">
+      <p>В копию входят записи, настройки автомобиля и фотографии.</p>
       <a
         className="upload"
         download={"F20-" + today() + ".json"}
@@ -38,18 +138,21 @@ export function Preferences(
           encodeURIComponent(JSON.stringify(d))
         }
       >
-        Скачать копию
+        <Download size={18} /> Скачать копию
       </a>
       <p>Копия содержит ссылки на документы. Сами файлы остаются в Supabase.</p>
       <label className="upload">
-        Восстановить из копии
+        <Upload size={18} /> Восстановить из копии
         <input
-          hidden
+          className="fileButtonInput"
           type="file"
           accept=".json"
           onChange={async (e) => {
             try {
-              const v = JSON.parse(await e.target.files![0].text());
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              const v = JSON.parse(await file.text());
               if (
                 !Number.isInteger(v.km) ||
                 !validChoice(v.fuelSource) ||
@@ -91,16 +194,43 @@ export function Preferences(
           }}
         />
       </label>
-      {db && (
-        <button
-          onClick={async () => {
-            await db!.auth.signOut();
+    </div>
+  );
+}
+
+function Account() {
+  const [leaving, setLeaving] = useState(false);
+  if (!db)
+    return (
+      <p>
+        Данные хранятся только в этом браузере. Скачай копию перед переносом или
+        очисткой данных.
+      </p>
+    );
+  return (
+    <div className="settingsDetail">
+      <p>
+        Данные сохраняются в Supabase. Обнови страницу, чтобы увидеть изменения
+        с других устройств.
+      </p>
+      <button
+        className="upload"
+        disabled={leaving}
+        onClick={async () => {
+          setLeaving(true);
+          try {
+            const { error } = await db!.auth.signOut();
+            if (error) throw error;
             location.reload();
-          }}
-        >
-          Выйти
-        </button>
-      )}
-    </>
+          } catch {
+            setLeaving(false);
+            alert("Не удалось выйти. Проверь соединение и попробуй снова.");
+          }
+        }}
+      >
+        <LogOut size={18} />
+        {leaving ? "Выходим…" : "Выйти"}
+      </button>
+    </div>
   );
 }

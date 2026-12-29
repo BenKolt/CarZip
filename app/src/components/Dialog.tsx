@@ -1,12 +1,12 @@
 import { useIsPresent } from "framer-motion";
 import { Panel } from "./Panel";
-import { FuelPreferences } from "./FuelPrices";
+import { useLayoutEffect, useRef } from "react";
 import { OrderEditor } from "./OrderEditor";
-import { Pencil, X, Trash2 } from "lucide-react";
+import { ChevronLeft, Pencil, X, Trash2 } from "lucide-react";
 import { fmt, money } from "../domain/garage";
 import { type AppModel } from "../hooks/useCarZip";
 import { EntryForm } from "./EntryForm";
-import { Preferences } from "./Preferences";
+import { Preferences, isSettingsPage } from "./Preferences";
 
 export function Dialog(props: AppModel) {
   const {
@@ -27,10 +27,35 @@ export function Dialog(props: AppModel) {
     wishes,
   } = props;
   const visible = useIsPresent();
-  if (props.service && popup.includes("запись"))
-    return <OrderEditor {...props} />;
+  const order = props.service && popup.includes("запись");
+  const modal = useRef<HTMLDialogElement>(null);
+  const previous = useRef("");
+  const child = isSettingsPage(popup);
+  useLayoutEffect(() => {
+    const dialog = modal.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [order]);
+  useLayoutEffect(() => {
+    const dialog = modal.current;
+    if (!dialog) return;
+    // The native modal keeps the garage inert and restores focus on close.
+    const returning = popup === "Настройки" && isSettingsPage(previous.current);
+    const target = returning
+      ? dialog.querySelector<HTMLButtonElement>(
+          '.settingRow[aria-label="' + previous.current + '"]',
+        )
+      : !props.edit && props.pump
+        ? dialog.querySelector<HTMLInputElement>('[name="litres"]')
+        : null;
+    (
+      target ?? dialog.querySelector<HTMLButtonElement>(".panelHead button")
+    )?.focus({ preventScroll: true });
+    previous.current = popup;
+  }, [popup, order]);
+  if (order) return <OrderEditor {...props} />;
   const panels: Record<string, React.ReactNode> = {
-    "АЗС и цены": <FuelPreferences {...props} />,
     "Карта ТО": (
       <>
         <button
@@ -280,24 +305,40 @@ export function Dialog(props: AppModel) {
     ),
   };
   return (
-    <div
+    <dialog
+      ref={modal}
+      aria-labelledby="panelTitle"
       className="shade"
       data-closing={!visible || undefined}
-      onMouseDown={(e) => {
-        if (!busy && !uploading && e.target === e.currentTarget) show("");
+      onCancel={(e) => {
+        e.preventDefault();
+        if (visible && !busy && !uploading) show("");
+      }}
+      onClick={(e) => {
+        if (visible && !busy && !uploading && e.target === e.currentTarget)
+          show("");
       }}
     >
       <Panel
         key={popup}
         aria-busy={busy || uploading}
         className="box"
-        role="dialog"
-        aria-modal="true"
         aria-label={popup}
       >
-        <div className="flex justify-between items-center">
-          <h2>{popup}</h2>
+        <div className="panelHead">
+          {child && (
+            <button
+              className="panelControl"
+              aria-label="К настройкам"
+              disabled={busy || uploading}
+              onClick={() => show("Настройки")}
+            >
+              <ChevronLeft />
+            </button>
+          )}
+          <h2 id="panelTitle">{popup}</h2>
           <button
+            className="panelControl"
             disabled={busy || uploading}
             aria-label="Закрыть"
             onClick={() => show("")}
@@ -346,12 +387,12 @@ export function Dialog(props: AppModel) {
               </div>
             </>
           )
-        ) : popup === "Настройки" ? (
+        ) : popup === "Настройки" || child ? (
           <Preferences {...props} />
         ) : (
           <EntryForm {...props} />
         )}
       </Panel>
-    </div>
+    </dialog>
   );
 }

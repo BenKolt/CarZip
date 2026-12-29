@@ -93,7 +93,7 @@ dialog.orderShade {
     transparent 30% 35%,
     #fff7c0 35% 65%,
     transparent 65% 70%,
-    #ffe34a 70%
+    var(--y) 70%
   );
 }
 .orderClose {
@@ -414,7 +414,7 @@ dialog.orderShade {
   right: 0;
   padding: 0 1px 0 7px;
   height: 34px;
-  color: #ffea69;
+  color: var(--y);
   gap: 4px;
   font-size: 12px;
   line-height: 1;
@@ -431,7 +431,7 @@ dialog.orderShade {
   background: #d8dfe81c;
 }
 .breakdown {
-  border-left: 2px solid #ffea6975;
+  border-left: 2px solid var(--accent-border);
   padding-left: 9px;
 }
 .orderDetails {
@@ -473,7 +473,7 @@ dialog.orderShade {
   flex: 1;
   height: 50px;
   border-radius: 15px;
-  background: linear-gradient(110deg, #ffea69, #ffdb2e);
+  background: var(--gold);
   color: #0c0e12;
   box-shadow:
     inset 0 1px #ffffff57,
@@ -664,10 +664,10 @@ dialog.orderShade {
 .orderChips button[aria-pressed="true"] {
   color: white;
   background: #d8dfe829;
-  border-color: #ffea6980;
+  border-color: var(--accent-border);
 }
 .orderShade article.orderSheet .reasonBlock input:focus {
-  border-color: #ffea69;
+  border-color: var(--y);
 }
 /* Activity feed */
 .page1.wrap {
@@ -675,7 +675,7 @@ dialog.orderShade {
 }
 .page1 .heading .newOrder {
   height: 44px;
-  background: linear-gradient(115deg, #ffea69, #ffdb2e);
+  background: var(--gold);
   border-radius: 14px;
   color: #14171c;
   font-size: 14px;
@@ -727,7 +727,7 @@ dialog.orderShade {
 }
 .journalFilter button {
   border: 1px solid #d8dfe822;
-  background: #ffea690b;
+  background: #ffffff06;
   white-space: nowrap;
   min-height: 38px;
   justify-content: center;
@@ -737,9 +737,9 @@ dialog.orderShade {
   padding: 8px 14px;
 }
 .journalFilter .active {
-  color: #14171c;
-  border-color: #ffea69;
-  background: #e2e6ed;
+  color: var(--y);
+  border-color: var(--accent-border);
+  background: var(--accent-wash);
 }
 .journalFilter .allFilters {
   display: none;
@@ -809,8 +809,8 @@ section.orderCard .row {
   color: #e2e6ed;
 }
 .orderCard .row i {
-  background: #ffea691a;
-  color: #ffea69;
+  background: var(--accent-wash);
+  color: var(--y);
   flex: none;
 }
 .orderCard .row .entryPrice {

@@ -227,19 +227,53 @@ async function check() {
     await click("article [aria-label=Закрыть]");
     assert.equal(writes, 0);
     await click(".circle");
-    const backup = async () =>
-      JSON.parse(
+    const backup = async () => {
+      await p
+        .getByRole("button", { name: "Данные и резервные копии", exact: true })
+        .click();
+      const data = JSON.parse(
         decodeURIComponent(
           (await p.getAttribute("article a[download]", "href")).split(",")[1],
         ),
       );
+      await click('article [aria-label="К настройкам"]');
+      return data;
+    };
     assert.deepEqual(await backup(), initial);
     await click("article [aria-label=Закрыть]");
     await click(".fillFuel");
+    // Opening the panel briefly scales all its controls. Measure once the motion ends.
+    await p.locator(".panelControl").click({ trial: true });
+    for (const selector of [".panelControl", ".pumpToggle", ".fullTank"]) {
+      const area = await p.locator(selector).boundingBox();
+      assert.ok(area.width >= 44 && area.height >= 44, selector);
+    }
+    const isFocused = (selector) =>
+      p.locator(selector).evaluate((el) => el === document.activeElement);
+    assert.ok(await isFocused("article [name=litres]"));
+    for (let i = 0; i < 10; i++) {
+      await p.keyboard.press("Shift+Tab");
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.activeElement === document.body ||
+            !!document.activeElement.closest("dialog.shade"),
+        ),
+      );
+    }
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("article", { state: "detached" });
+    assert.ok(await isFocused(".fillFuel"));
+    await click(".fillFuel");
+    const toggle = p.getByRole("switch", { name: "До первой отсечки" });
+    assert.equal(await toggle.isChecked(), false);
+    await toggle.click();
+    assert.equal(await toggle.isChecked(), true);
     await fill("litres", "10");
     assert.equal(await field("sum").inputValue(), "794.00");
     await save();
     assert.equal(record.revision, 13);
+    assert.equal(record.payload.rows[0].full, true);
     assert.equal(record.payload.rows[0].grade, "95+");
     assert.deepEqual(
       { ...record.payload, rows: record.payload.rows.slice(1) },
@@ -601,7 +635,7 @@ async function check() {
         .locator("article")
         .getByRole("button", { name: label, exact: true })
         .click();
-    await button("АЗС, цены и владение");
+    await button("Топливо и АЗС");
     await p.waitForSelector(".mainQuote");
     assert.match(await p.innerText(".priceBoard"), /2 из 3/);
     await button("Моя АЗС");
@@ -740,9 +774,110 @@ async function check() {
     await p.waitForSelector("article", { state: "detached" });
     assert.equal(writes, writesBefore + 1);
 
+    // Each settings page edits only the fields it owns, including on an old garage.
+    const beforeVehicle = structuredClone(record.payload);
+    await click(".circle");
+    assert.equal(await p.locator(".settingRow").count(), 4);
+    await button("Автомобиль");
+    await fill("purchase", "2025-03-08");
+    await fill("initial", "90000");
+    await save();
+    const afterVehicle = {
+      ...beforeVehicle,
+      purchase: "2025-03-08",
+      initial: 90000,
+    };
+    assert.deepEqual(record.payload, afterVehicle);
+    await click(".fuelTile");
+    await button("По краю");
+    await save();
+    const afterRegion = {
+      ...afterVehicle,
+      fuelSource: { mode: "region", region: 23 },
+    };
+    assert.deepEqual(record.payload, afterRegion);
+    await click(".circle");
+    const exported = await backup();
+    assert.deepEqual(exported, afterRegion);
+    await button("Данные и резервные копии");
+    const beforeRestore = writes;
+    for (const accept of [false, true]) {
+      const confirmed = p.waitForEvent("dialog");
+      const chooseCopy = p.setInputFiles("article input[type=file]", {
+        name: "copy.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(exported)),
+      });
+      const question = await confirmed;
+      const type = question.type();
+      await (accept ? question.accept() : question.dismiss());
+      await chooseCopy;
+      assert.equal(type, "confirm");
+      if (accept) await p.waitForSelector("article", { state: "detached" });
+      assert.equal(writes, beforeRestore + Number(accept));
+      assert.deepEqual(record.payload, afterRegion);
+    }
+    await click(".average");
+    await p.waitForSelector(".page1 .row");
+    assert.ok(
+      (await p.locator(".page1 .row").allInnerTexts()).every((s) =>
+        s.includes("Заправка"),
+      ),
+    );
+    await gotoTab("Обзор");
+
+    // Distinct totals for month, year and all time. Planned work is excluded.
+    const [year, month] = (
+      await p.evaluate(() => new Date().toLocaleDateString("sv-SE"))
+    ).split("-");
+    const rows = [
+      [year + "-" + month + "-01", 100, "Ремонт"],
+      [
+        year + "-" + (month === "01" ? "02" : "01") + "-01",
+        200,
+        "Обслуживание",
+      ],
+      [Number(year) - 1 + "-01-01", 300, "Прочее"],
+      [year + "-" + month + "-01", 400, "План"],
+    ].map(([date, sum, type], i) => ({
+      ...initial.rows[0],
+      id: "cost" + i,
+      date,
+      sum,
+      type,
+    }));
+    record.payload = { ...record.payload, rows, purchase: "2020-01-01" };
+    await p.reload();
+    await p.waitForSelector(".page0");
+    await gotoTab("Финансы");
+    for (const [i, total] of [100, 300, 600].entries()) {
+      const period = p.locator(".financePeriod button").nth(i);
+      await period.click();
+      assert.equal(await period.getAttribute("aria-pressed"), "true");
+      assert.equal(await p.innerText(".periodTotal"), total + " ₽");
+      assert.equal(await p.innerText(".ownership summary b"), "600 ₽");
+      assert.equal(await p.locator(".financeRecords .row").count(), i + 1);
+    }
+    await click(".ownership summary");
+    assert.equal(await p.locator(".ownerRates dd").count(), 3);
+    await click(".bars button:first-child");
+    assert.match(await p.innerText(".stats details p"), /300 ₽/);
+    await click(".circle");
+    await p.goBack();
+    await p.waitForSelector(".page0");
+    await p.waitForSelector("article", { state: "detached" });
+    await p.evaluate(() => document.fonts.ready);
+    const panel = await p.locator(".fuelPanel").boundingBox();
+    const dock = await p.locator(".dock").boundingBox();
+    assert.ok(
+      panel.y + panel.height <= dock.y,
+      "Consumption should clear the dock at 390 × 844",
+    );
+    assert.equal(writes, beforeRestore + 1);
+
     assert.deepEqual(errors, []);
     console.log(
-      "PASS photo drag, navigation, odometer, reduced motion, Rosneft prices, station settings, manual, offline, Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
+      "PASS modal focus, full tank switch, separate vehicle and station settings, backup restore, finance periods, photo drag, navigation, odometer, reduced motion, Rosneft prices, station settings, manual, offline, Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
     );
   } finally {
     await browser.close();

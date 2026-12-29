@@ -97,17 +97,27 @@ export function Pump({ d, r, feed }: { d: Data; r?: Entry; feed: Feed }) {
             className="pumpToggle"
             type="button"
             aria-expanded={picking}
+            aria-label={"Выбрать АЗС или цену, " + detail}
             onClick={() => {
               pick(!picking);
               find(false);
             }}
           >
-            <MapPin size={15} />
+            <MapPin size={18} />
             <span>
-              {auto ? labelOf(grade) : "АИ-" + grade} · {detail}
-              {auto && c && custom === undefined && estimate
-                ? " · " + dateOf(c.source_date).slice(0, 5)
-                : ""}
+              <b>
+                {choice.mode === "manual"
+                  ? "Цена вручную"
+                  : "Роснефть · " + shortSource(choice)}
+              </b>
+              <small>
+                {auto ? labelOf(grade) : "АИ-" + grade}
+                {auto && custom !== undefined
+                  ? " · " + detail
+                  : auto && c && estimate
+                    ? " · " + dateOf(c.source_date).slice(0, 5)
+                    : ""}
+              </small>
             </span>
             <ChevronDown size={16} />
           </button>
@@ -169,9 +179,14 @@ export function Pump({ d, r, feed }: { d: Data; r?: Entry; feed: Feed }) {
           onChange={(e) => setRate(e.target.value)}
         />
       </label>
-      <label className="rate">
-        <span>До полного бака</span>
-        <input type="checkbox" name="full" defaultChecked={r?.full} />
+      <label className="rate fullTank">
+        <span>До первой отсечки</span>
+        <input
+          type="checkbox"
+          name="full"
+          role="switch"
+          defaultChecked={r?.full}
+        />
       </label>
     </>
   );

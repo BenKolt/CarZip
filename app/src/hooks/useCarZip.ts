@@ -47,7 +47,13 @@ export function useCarZip() {
     [col, channel] = useState(0);
   useEffect(() => {
     function back() {
-      if (!document.querySelector("dialog[open]")) show("");
+      // Preserve tab-back behavior for ordinary panels. The order editor handles drafts itself.
+      if (
+        !document.querySelector(
+          "dialog[open]:not(.shade), .shade [aria-busy=true]",
+        )
+      )
+        show("");
       go(pageFromHash());
     }
     window.addEventListener("popstate", back);

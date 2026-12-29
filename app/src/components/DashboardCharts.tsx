@@ -34,15 +34,15 @@ export function ExpenseCurve({ days }: { days: number[] }) {
     >
       <defs>
         <linearGradient id="mist" x1="0" x2="0" y1="0" y2="1">
-          <stop stopColor="#ffe354" stopOpacity=".52" />
-          <stop offset="1" stopColor="#ffe354" stopOpacity="0" />
+          <stop stopColor="var(--y)" stopOpacity=".52" />
+          <stop offset="1" stopColor="var(--y)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={path + " V68 H0 Z"} fill="url(#mist)" />
       <path
         d={path}
         fill="none"
-        stroke="#ffe354"
+        stroke="var(--y)"
         strokeWidth="2.4"
         vectorEffect="non-scaling-stroke"
       />

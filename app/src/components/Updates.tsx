@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import { useState, useEffect } from "react";
 
 export function Updates({ manual = false }: { manual?: boolean }) {
@@ -61,7 +62,7 @@ export function Updates({ manual = false }: { manual?: boolean }) {
   if (manual)
     return (
       <button className="upload" onClick={refresh}>
-        Обновить CarZip
+        <RefreshCw size={16} /> Обновить CarZip
       </button>
     );
   return ready ? (

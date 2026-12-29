@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { AppModel } from "../hooks/useCarZip";
 import type { Feed } from "../hooks/useFuelCatalog";
-import { grades, today, decimal } from "../domain/garage";
+import { grades, decimal } from "../domain/garage";
 import {
   byRegion,
   commonPrice,
@@ -215,7 +215,6 @@ export function FuelPreferences({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!choice) return;
-        const f = new FormData(e.currentTarget);
         const next = { ...d, fuelSource: choice };
         if (hand) {
           const entered = { ...d.prices };
@@ -233,11 +232,6 @@ export function FuelPreferences({
           if (!entered["95+"]) return alert("Укажи цену 95+");
           next.prices = entered;
         }
-        const purchase = String(f.get("purchase") || "");
-        const initial = String(f.get("initial") || "");
-        if (purchase !== (d.purchase || "")) next.purchase = purchase;
-        if (initial !== String(d.initial ?? ""))
-          next.initial = initial ? Number(initial) : undefined;
         await save(next);
       }}
     >
@@ -301,28 +295,6 @@ export function FuelPreferences({
           <FeedStatus feed={feed} />
         </>
       )}
-      <details className="ownerFields">
-        <summary>Дата покупки и пробег</summary>
-        <label>
-          Дата покупки
-          <input
-            type="date"
-            name="purchase"
-            max={today()}
-            defaultValue={d.purchase}
-          />
-        </label>
-        <label>
-          Пробег при покупке, км
-          <input
-            name="initial"
-            type="number"
-            min="0"
-            max={d.km || 9999999}
-            defaultValue={d.initial}
-          />
-        </label>
-      </details>
       <button className="yellow stickySave" disabled={!choice || busy}>
         <Check size={18} />
         Сохранить
@@ -348,7 +320,7 @@ export function FuelTile({
           : "Нет цены"
       : shortSource(choice);
   return (
-    <button className="fuelRate fuelTile" onClick={() => show("АЗС и цены")}>
+    <button className="fuelRate fuelTile" onClick={() => show("Топливо и АЗС")}>
       <Fuel />
       <span>
         {auto ? "Пульсар-95" : "АИ-95+"}

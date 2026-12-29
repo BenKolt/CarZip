@@ -2,6 +2,7 @@ import { FuelTile } from "../components/FuelPrices";
 import {
   ChartNoAxesCombined,
   Heart,
+  Gauge,
   ClipboardList,
   Plus,
   Pencil,
@@ -91,20 +92,26 @@ export function Dashboard(props: AppModel) {
             <ExpenseCurve days={days} />
           </button>
 
-          <FuelTile {...props} />
+          <div className="fuelPanel">
+            <FuelTile {...props} />
+            <button
+              className="fuelRate average"
+              onClick={() => {
+                nav(1);
+                choose(kinds[0]);
+              }}
+            >
+              <Gauge />
+              <span>Средний расход</span>
+              {avg ? (
+                <b>{avg} л/100 км</b>
+              ) : (
+                <small>Нужны две заправки до отсечки</small>
+              )}
+              <ChevronRight />
+            </button>
+          </div>
         </div>
-        <button
-          className="fuelRate average"
-          onClick={() => {
-            nav(1);
-            choose(kinds[0]);
-          }}
-        >
-          <Fuel />
-          Средний расход
-          <b>{avg ? avg + " л / 100 км" : "Нужны две полные заправки"}</b>
-          <ChevronRight />
-        </button>
         <div className="extras">
           <button
             onClick={() => {
