@@ -1,0 +1,483 @@
+/* The photo, its LEDs and their reflections share one moving surface. */
+.studio {
+  transform-origin: top left;
+}
+.car {
+  overflow: hidden;
+}
+.car:active {
+  cursor: grabbing;
+}
+.slides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shot[aria-hidden="true"] {
+  visibility: hidden;
+}
+.shot[aria-hidden="true"][data-side] {
+  visibility: visible;
+}
+.shot[data-side="left"] {
+  transform: translateX(-100%);
+}
+.shot[data-side="right"] {
+  transform: translateX(100%);
+}
+.cinema[open] {
+  background: transparent;
+  overflow: hidden;
+}
+.cinema::backdrop {
+  background: var(--bg, #090b0e);
+}
+.odometer {
+  display: inline-flex;
+  overflow: hidden;
+  white-space: pre;
+}
+.odometer > span {
+  position: relative;
+}
+.odometer > span::before {
+  content: attr(data-prior);
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+}
+.odometer > span.reverse::before {
+  bottom: auto;
+  top: 100%;
+}
+
+/* One selection surface moves behind the labels. */
+@supports selector(:has(*)) {
+  .grade.fuelGrades {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --step: calc(100% + 10px);
+  }
+  .fuelModes {
+    --step: calc(100% + 4px);
+  }
+  .fuelGrades,
+  .fuelModes,
+  .orderModes > div {
+    position: relative;
+    isolation: isolate;
+  }
+  .fuelGrades::before,
+  .fuelModes::before,
+  .orderModes > div::before {
+    content: "";
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 12px;
+    background: var(--sheen), #ffffff0d;
+    box-shadow: var(--edge);
+  }
+  .fuelGrades::before {
+    background: var(--gold);
+    box-shadow: inset 0 1px 1px #fff9;
+  }
+  .fuelModes button,
+  .fuelGrades button,
+  .orderModes > div button {
+    position: relative;
+  }
+  .fuelModes button[aria-pressed="true"],
+  .grade.fuelGrades .chosenFuel,
+  .orderModes > div button[aria-pressed="true"] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .grade.fuelGrades button:not(.chosenFuel) {
+    background: transparent;
+    border-color: #ffffff20;
+  }
+  :is(.fuelGrades, .fuelModes):has(
+      > :nth-child(2)[aria-pressed="true"]
+    )::before {
+    transform: translateX(var(--step));
+  }
+  :is(.fuelGrades, .fuelModes):has(
+      > :nth-child(3)[aria-pressed="true"]
+    )::before {
+    transform: translateX(calc(var(--step) * 2));
+  }
+  .fuelGrades:has(> :nth-child(4)[aria-pressed="true"])::before {
+    transform: translateX(calc(var(--step) * 3));
+  }
+  .orderModes > div::before {
+    background: var(--sheen), #24272b;
+    box-shadow:
+      inset 0 0 0 1px #d8dfe840,
+      0 2px 6px #0c0e1250;
+    transform-origin: left center;
+  }
+  .orderModes > div:has(> :nth-child(2)[aria-pressed="true"])::before {
+    transform: translateX(100%) scaleX(calc(1.13 / 0.87));
+  }
+  @media (max-width: 375px) {
+    .fuelModes {
+      --step: calc(100% + 2px);
+    }
+  }
+}
+@media (max-width: 919px) {
+  /* Keep the saved confirmation clear of the price and the bottom dock. */
+  .toast:has(~ .homeHeader) {
+    bottom: auto;
+    top: calc(13px + var(--inset));
+    left: calc(50% + 45px);
+    height: 38px;
+    font-size: 12px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.2, 0.82, 0.22, 1);
+    --snap: cubic-bezier(0.23, 0.9, 0.26, 1.08);
+  }
+  /* Page transitions never queue or block the next tap. */
+  #root {
+    overflow-x: clip;
+  }
+  main.wrap[data-enter] {
+    animation: pageArrive 0.24s var(--settle);
+  }
+  main.wrap[data-enter="next"] {
+    --entry-x: 17px;
+  }
+  main.wrap[data-enter="back"] {
+    --entry-x: -17px;
+  }
+  @keyframes pageArrive {
+    from {
+      opacity: 0.22;
+      transform: translateX(var(--entry-x, 0));
+    }
+  }
+  .dock button[aria-current] svg,
+  .dock button.current svg {
+    animation: chooseTab 0.33s var(--settle);
+  }
+  @keyframes chooseTab {
+    from {
+      transform: scale(0.88);
+    }
+    52% {
+      transform: translateY(-2px) scale(1.09);
+    }
+  }
+  .dock .quickAdd svg,
+  .circle svg,
+  .pumpToggle svg:last-child,
+  .allFilters svg,
+  .fuelGrades::before,
+  .fuelModes::before,
+  .orderModes > div::before {
+    transition: transform 0.26s var(--snap);
+  }
+  .dock:has(+ .quickMenu[open][data-add="true"]) .quickAdd svg {
+    transform: rotate(45deg);
+  }
+  #root:has(.shade:not([data-closing]) article[aria-label="Настройки"])
+    .circle
+    svg {
+    transform: rotate(45deg);
+  }
+  .dockLens::before {
+    transition: transform 0.25s var(--snap);
+  }
+  .dock:has(button:active) .dockLens::before {
+    transform: scale(0.94, 0.93);
+  }
+  button:not(:disabled):active {
+    transition-duration: 65ms;
+  }
+  .orb,
+  .shortcuts button,
+  .dock button,
+  .menuItem,
+  .glassTile,
+  .fuelRate,
+  .row,
+  .stickySave {
+    transition:
+      transform 0.24s var(--snap),
+      color 0.14s,
+      background-color 0.16s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .controls .angles i {
+    transition:
+      width 0.29s var(--snap),
+      background-color 0.19s;
+  }
+  .garageLogin .login,
+  .page0[data-enter="start"] .shortcuts,
+  .page0[data-enter="start"] .overviewTiles {
+    animation: reveal 0.32s var(--settle) backwards;
+  }
+  .page0[data-enter="start"] .shortcuts {
+    animation-delay: 0.045s;
+  }
+  .page0[data-enter="start"] .overviewTiles {
+    animation-delay: 0.09s;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+  /* Brief ignition on first view, with the halo settling after the LED. */
+  .studio:not(.lightsOff) .shot[aria-hidden="false"] .lamp > g:first-of-type {
+    animation: bloom 0.33s ease-out;
+  }
+  :is(.page0[data-enter="start"], .loginArt)
+    .studio:not([data-zoom], .lightsOff)
+    .lamp {
+    animation: lightOn 0.4s ease-out;
+  }
+  @keyframes lightOn {
+    0%,
+    29% {
+      opacity: 0;
+    }
+    65% {
+      opacity: 1;
+    }
+  }
+  @keyframes bloom {
+    from {
+      opacity: 0;
+    }
+    42% {
+      opacity: 0.5;
+    }
+  }
+  .page0[data-enter="start"] .ruler i:nth-child(21) {
+    animation: calibrate 0.68s var(--settle);
+  }
+  @keyframes calibrate {
+    from {
+      transform: translateX(-110px) scaleY(0.5);
+      opacity: 0.2;
+    }
+    64% {
+      transform: translateX(10px);
+    }
+  }
+  :is(.page0[data-enter="start"], .loginArt) .studio:not([data-zoom]) h1 svg {
+    animation: badge 0.53s var(--settle);
+  }
+  @keyframes badge {
+    from {
+      opacity: 0.2;
+      transform: translateY(3px) scale(0.92);
+    }
+  }
+  /* Sheets and their dimming layers follow the same rhythm. */
+  .shade,
+  .orderShade[open]::backdrop,
+  .cinema[open]::backdrop {
+    animation: fadeIn 0.18s ease-out;
+  }
+  .shade[data-closing],
+  .orderShade[data-closing]::backdrop {
+    animation: fadeOut 0.14s ease-in both;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fadeOut {
+    to {
+      opacity: 0;
+    }
+  }
+  .quickMenu {
+    --menu-y: 24px;
+    transform-origin: center bottom;
+    transform: translateY(var(--menu-y)) scale(0.965);
+    opacity: 0;
+    transition:
+      opacity 0.13s,
+      transform 0.15s ease-in,
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
+  }
+  .quickMenu:not([open]) {
+    pointer-events: none;
+  }
+  .quickMenu[open] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.16s,
+      transform 0.265s var(--settle);
+  }
+  .quickMenu::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.14s,
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
+  }
+  .quickMenu[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .quickMenu[open] {
+      opacity: 0;
+      transform: translateY(var(--menu-y)) scale(0.965);
+    }
+    .quickMenu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (min-width: 920px) {
+    .quickMenu {
+      --menu-y: -14px;
+      transform-origin: center top;
+    }
+  }
+  .quickMenu[open] .menuItem {
+    animation: reveal 0.22s var(--settle) backwards;
+  }
+  .quickMenu[open] .menuItem:nth-child(3) {
+    animation-delay: 24ms;
+  }
+  .quickMenu[open] .menuItem:nth-child(4) {
+    animation-delay: 48ms;
+  }
+  .quickMenu[open] .menuItem:nth-child(n + 5) {
+    animation-delay: 72ms;
+  }
+  .pumpOptions,
+  .azsPicker,
+  .priceBoard,
+  .manualPrices,
+  .selectedStation,
+  .orderDetails > div:not([hidden]),
+  .breakdown,
+  .scanInfo,
+  .periodTotal {
+    animation: reveal 0.21s var(--settle);
+  }
+  .journalFilter .expanded button:not(.primaryFilter),
+  .monthGroup:first-of-type,
+  .journalEmpty,
+  .galleryShot:nth-child(-n + 4),
+  .fileBusy,
+  .fileCard:first-of-type,
+  .changeCard:first-child,
+  .fuelTile b {
+    animation: fadeIn 0.19s ease-out;
+  }
+  .periodTotal {
+    display: block;
+  }
+  .reloadPrices:disabled svg {
+    animation: orderSpin 0.84s linear infinite;
+  }
+  .galleryPreview {
+    animation: photoOpen 0.26s var(--settle);
+  }
+  @keyframes photoOpen {
+    from {
+      opacity: 0.35;
+      transform: scale(0.97);
+    }
+  }
+  .segments i,
+  .track > div {
+    transform-origin: left;
+    animation: fillMeter 0.4s var(--settle) backwards;
+    transition: width 0.34s var(--settle);
+  }
+  @keyframes fillMeter {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .bars i {
+    transform-origin: bottom;
+    animation: rise 0.34s var(--settle) backwards;
+    transition: background-color 0.15s;
+  }
+  .bars button:nth-child(2) i {
+    animation-delay: 0.035s;
+  }
+  .bars button:nth-child(3) i {
+    animation-delay: 0.07s;
+  }
+  .bars button:nth-child(n + 4) i {
+    animation-delay: 0.105s;
+  }
+  @keyframes rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  .expenseCurve {
+    animation: trace 0.58s var(--settle);
+  }
+  @keyframes trace {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .toast {
+    animation:
+      confirmSave 0.32s var(--snap) backwards,
+      fadeOut 0.18s 1.9s ease-in forwards;
+  }
+  @keyframes confirmSave {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 10px) scale(0.93);
+    }
+    25% {
+      opacity: 0;
+    }
+  }
+  .toast svg path {
+    stroke-dasharray: 30;
+    animation: sign 0.29s 0.12s ease-out backwards;
+  }
+  @keyframes sign {
+    from {
+      stroke-dashoffset: 30;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menuItem svg:last-child,
+    .row > svg:last-child,
+    .fuelRate > svg:last-child,
+    .metricTitle svg:last-child,
+    .galleryShot img {
+      transition: transform 0.28s var(--settle);
+    }
+    :is(.menuItem, .row, .fuelRate):hover > svg:last-child,
+    .glassTile:hover .metricTitle svg:last-child {
+      transform: translateX(3px);
+    }
+    .galleryShot:hover img {
+      transform: scale(1.035);
+    }
+  }
+}

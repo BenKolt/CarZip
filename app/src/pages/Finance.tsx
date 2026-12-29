@@ -22,7 +22,9 @@ export function Finance(props: AppModel) {
       <Stats key={period} d={d} all={actual} rs={subset} />
       <section className="box">
         <p>За выбранный период</p>
-        <strong>{money(spent(subset))}</strong>
+        <strong className="periodTotal" key={period}>
+          {money(spent(subset))}
+        </strong>
         {kinds.slice(0, -1).map((k) => {
           const n = spent(subset.filter((r) => r.type === k));
           return (

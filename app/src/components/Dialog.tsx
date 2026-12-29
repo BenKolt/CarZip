@@ -1,3 +1,5 @@
+import { useIsPresent } from "framer-motion";
+import { Panel } from "./Panel";
 import { FuelPreferences } from "./FuelPrices";
 import { OrderEditor } from "./OrderEditor";
 import { Pencil, X, Trash2 } from "lucide-react";
@@ -24,6 +26,7 @@ export function Dialog(props: AppModel) {
     items,
     wishes,
   } = props;
+  const visible = useIsPresent();
   if (props.service && popup.includes("запись"))
     return <OrderEditor {...props} />;
   const panels: Record<string, React.ReactNode> = {
@@ -279,11 +282,13 @@ export function Dialog(props: AppModel) {
   return (
     <div
       className="shade"
+      data-closing={!visible || undefined}
       onMouseDown={(e) => {
         if (!busy && !uploading && e.target === e.currentTarget) show("");
       }}
     >
-      <article
+      <Panel
+        key={popup}
         aria-busy={busy || uploading}
         className="box"
         role="dialog"
@@ -346,7 +351,7 @@ export function Dialog(props: AppModel) {
         ) : (
           <EntryForm {...props} />
         )}
-      </article>
+      </Panel>
     </div>
   );
 }

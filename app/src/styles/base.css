@@ -952,7 +952,10 @@ input[type="range"] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after,
+  dialog::backdrop {
     animation: none !important;
     transition: none !important;
   }

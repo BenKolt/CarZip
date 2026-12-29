@@ -121,7 +121,7 @@ export function Journal(props: AppModel) {
         const actual = items.filter((r) => r.type !== "План");
         const date = new Date(period + "-01T12:00:00");
         return (
-          <section className="monthGroup" key={period}>
+          <section className="monthGroup" key={filter + period}>
             <div className="monthHeading">
               <h3>
                 {isNaN(date.valueOf())

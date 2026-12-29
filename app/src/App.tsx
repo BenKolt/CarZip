@@ -1,6 +1,7 @@
 import { Files } from "./pages/Files";
 import { PhotoUpload } from "./components/PhotoUpload";
-import { motion } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
+import { AnimatePresence } from "framer-motion";
 import { Check, Plus } from "lucide-react";
 import { money, spent } from "./domain/garage";
 import { tabs } from "./navigation";
@@ -30,6 +31,15 @@ export function App() {
     popup,
     upload,
   } = app;
+  const screen = useRef<HTMLElement>(null);
+  const previous = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!screen.current) return;
+    const from = previous.current;
+    screen.current.dataset.enter =
+      from === null ? "start" : page > from ? "next" : "back";
+    previous.current = page;
+  }, [page, loading, user]);
   if (loading)
     return (
       <div className="splash">
@@ -39,8 +49,8 @@ export function App() {
   if (db && !user) return <Login {...app} />;
   return (
     <>
-      {notice > 0 && (
-        <div role="status" className="toast">
+      {notice > 0 && !popup && (
+        <div key={notice} role="status" className="toast">
           <Check size={17} />
           Сохранено
         </div>
@@ -51,12 +61,7 @@ export function App() {
         </div>
       )}
       <Header {...app} />
-      <motion.main
-        key={page}
-        className={"wrap page" + page}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <main ref={screen} key={page} className={"wrap page" + page}>
         {!page ? (
           <Dashboard {...app} />
         ) : (
@@ -86,8 +91,10 @@ export function App() {
             {page === 4 && <Diagnostics {...app} />}
           </>
         )}
-      </motion.main>
-      {popup && <Dialog {...app} />}
+      </main>
+      <AnimatePresence>
+        {popup && <Dialog key="panel" {...app} />}
+      </AnimatePresence>
     </>
   );
 }

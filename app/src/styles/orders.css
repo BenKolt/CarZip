@@ -655,17 +655,7 @@ dialog.orderShade {
     height: 42px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .orderShade[open] .orderSheet {
-    animation: openOrder 0.2s ease-out;
-  }
-  @keyframes openOrder {
-    from {
-      transform: translateY(12px);
-      opacity: 0.2;
-    }
-  }
-}
+
 .orderShade
   article.orderSheet
   [data-filled="true"]:not([hidden], [type="checkbox"]) {

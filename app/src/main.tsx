@@ -9,6 +9,7 @@ import "./styles/orders.css";
 import "./styles/files.css";
 import "./styles/alpine.css";
 import "./styles/fuel.css";
+import "./styles/motion.css";
 createRoot(document.getElementById("root")!).render(
   <>
     <Updates />

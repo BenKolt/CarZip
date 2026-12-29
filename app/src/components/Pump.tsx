@@ -71,10 +71,11 @@ export function Pump({ d, r, feed }: { d: Data; r?: Entry; feed: Feed }) {
   const detail = custom !== undefined && auto ? "По чеку" : shortSource(choice);
   return (
     <>
-      <div className="grade">
+      <div className="grade fuelGrades" role="group" aria-label="Топливо">
         {grades.map((g) => (
           <button
             type="button"
+            aria-pressed={grade === g}
             className={grade === g ? "chosenFuel" : ""}
             key={g}
             onClick={() => {

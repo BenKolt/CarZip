@@ -22,6 +22,8 @@ import {
   type OrderKey,
 } from "../domain/orders";
 import type { AppModel } from "../hooks/useCarZip";
+import { useIsPresent } from "framer-motion";
+import { Panel } from "./Panel";
 import { Scan } from "./Scan";
 
 const presets = {
@@ -32,6 +34,7 @@ const presets = {
 export function OrderEditor(app: AppModel) {
   const { d, edit, show, kind, type, rows, submit, deleteRow } = app;
   const dialog = useRef<HTMLDialogElement>(null);
+  const visible = useIsPresent();
   const dirty = useRef(false);
   const touched = useRef(new Set<OrderKey>());
   const [fields, setFields] = useState(() => initialOrder(edit, d.km, today()));
@@ -76,7 +79,7 @@ export function OrderEditor(app: AppModel) {
     );
   }
   function close() {
-    if (mayClose()) show("");
+    if (visible && mayClose()) show("");
   }
   useEffect(() => {
     const el = dialog.current!;
@@ -167,6 +170,7 @@ export function OrderEditor(app: AppModel) {
   return (
     <dialog
       className="orderShade"
+      data-closing={!visible || undefined}
       ref={dialog}
       onCancel={(e) => {
         e.preventDefault();
@@ -177,7 +181,7 @@ export function OrderEditor(app: AppModel) {
       }}
       aria-labelledby="orderTitle"
     >
-      <article className="box orderSheet" aria-busy={saving}>
+      <Panel sheet className="box orderSheet" aria-busy={saving}>
         <div className="orderHead">
           <div>
             <span className="orderKicker">
@@ -514,7 +518,7 @@ export function OrderEditor(app: AppModel) {
             </button>
           </div>
         </form>
-      </article>
+      </Panel>
     </dialog>
   );
 }

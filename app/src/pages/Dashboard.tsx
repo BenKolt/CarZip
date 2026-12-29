@@ -8,7 +8,8 @@ import {
   Fuel,
   ChevronRight,
 } from "lucide-react";
-import { fmt, money, spent, kinds } from "../domain/garage";
+import { Mileage } from "../components/Mileage";
+import { money, spent, kinds } from "../domain/garage";
 import { Studio } from "../components/Studio";
 import { ExpenseCurve, ServiceMeter } from "../components/DashboardCharts";
 import { type AppModel } from "../hooks/useCarZip";
@@ -44,7 +45,7 @@ export function Dashboard(props: AppModel) {
         >
           {d.km ? (
             <>
-              {fmt(d.km)} <small>км</small>
+              <Mileage km={d.km} /> <small>км</small>
             </>
           ) : (
             <span className="text-2xl">Указать пробег</span>

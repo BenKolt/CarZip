@@ -129,6 +129,7 @@ export function Header({
       </nav>
       <dialog
         className="quickMenu"
+        data-add={add}
         aria-labelledby="menuTitle"
         ref={menu}
         onClick={(e) => {

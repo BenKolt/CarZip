@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useCarSwipe } from "../hooks/useCarSwipe";
 import { Maximize2, Minimize2, Images } from "lucide-react";
 
 const front = import.meta.env.BASE_URL + "images/eclipse-front.webp";
@@ -11,34 +12,57 @@ export function Studio({
   photo?: string;
   gallery?: () => void;
 }) {
-  const [angle, turn] = useState(0),
-    [lit, power] = useState(true),
-    [full, zoom] = useState(false);
-  const start = useRef<[number, number] | null>(null);
+  const [lit, power] = useState(true);
+  const [full, zoom] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
+  const studio = useRef<HTMLDivElement>(null);
+  const origin = useRef<DOMRect | null>(null);
   const views = photo ? [photo, front, rear] : [front, rear];
-  const index = angle % views.length,
-    selected = views[index];
-  const personal = selected === photo;
-  function step(direction = 1) {
-    turn((i) => (i + direction + views.length) % views.length);
-  }
+  const { index, step, strip, gestures } = useCarSwipe(views.length, () =>
+    personal ? expand() : toggle(),
+  );
+  const personal = views[index] === photo;
   function toggle() {
     power((v) => !v);
   }
   function expand() {
+    origin.current = studio.current!.getBoundingClientRect();
     if (full) modal.current?.close();
-    else {
-      zoom(true);
-      modal.current?.showModal();
-    }
+    else modal.current?.showModal();
+    zoom(!full);
   }
+  useLayoutEffect(() => {
+    const from = origin.current;
+    origin.current = null;
+    const element = studio.current;
+    if (
+      !from ||
+      !element ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    // Remounting at a new size should not re-run the opening light sequence.
+    element.dataset.zoom = "true";
+    const to = element.getBoundingClientRect();
+    const transform =
+      "translate(" +
+      (from.left - to.left) +
+      "px," +
+      (from.top - to.top) +
+      "px) scale(" +
+      from.width / to.width +
+      ")";
+    element.animate([{ transform }, { transform: "none" }], {
+      duration: full ? 315 : 250,
+      easing: "cubic-bezier(.2,.8,.2,1)",
+    });
+  }, [full]);
   function openGallery() {
     modal.current?.close();
     gallery?.();
   }
   const stage = (
-    <div className={"studio" + (lit ? "" : " lightsOff")}>
+    <div ref={studio} className={"studio" + (lit ? "" : " lightsOff")}>
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
           <linearGradient id="metal" x2="0%" y2="100%">
@@ -57,95 +81,88 @@ export function Studio({
         </defs>
       </svg>
 
-      <div
-        className="car"
-        onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
-          start.current = [e.clientX, e.clientY];
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerCancel={() => (start.current = null)}
-        onPointerUp={(e) => {
-          if (!start.current || !e.isPrimary) return;
-          const dx = e.clientX - start.current[0],
-            dy = Math.abs(e.clientY - start.current[1]);
-          start.current = null;
-          if (Math.abs(dx) > Math.max(32, dy)) step(dx < 0 ? 1 : -1);
-          else if (Math.abs(dx) < 9 && dy < 9) {
-            if (personal) expand();
-            else toggle();
-          }
-        }}
-      >
-        {views.map((src, i) => (
-          <div
-            key={src === photo ? "personal" : src}
-            className={"shot panorama" + (src === photo ? " personal" : "")}
-            aria-hidden={i !== index}
-          >
-            <img
-              src={src}
-              draggable={false}
-              fetchPriority={i === 0 ? "high" : "low"}
-              alt={
-                src === photo
-                  ? "Фото моей BMW"
-                  : src === front
-                    ? "BMW F20 спереди"
-                    : "BMW F20 сзади"
-              }
-            />
-            {src === front ? (
-              <svg viewBox="0 0 1536 1024" className="lamp" aria-hidden="true">
-                <defs>
-                  <radialGradient id="light">
-                    <stop stopColor="#ffcf07" stopOpacity=".85" />
-                    <stop offset="1" stopColor="#ffb400" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <g fill="url(#light)">
-                  <ellipse cx="494" cy="588" rx="194" ry="99" opacity=".53" />
-                  <ellipse cx="118" cy="587" rx="74" ry="58" opacity=".6" />
-                  <ellipse cx="337" cy="986" rx="210" ry="88" opacity=".37" />
-                  <ellipse cx="48" cy="874" rx="80" ry="33" opacity=".4" />
-                </g>
-                <g
-                  fill="none"
-                  stroke="#ffe028"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+      <div className="car" {...gestures}>
+        <div className="slides" ref={strip}>
+          {views.map((src, i) => (
+            <div
+              key={src === photo ? "personal" : src}
+              className={"shot panorama" + (src === photo ? " personal" : "")}
+              aria-hidden={i !== index}
+            >
+              <img
+                src={src}
+                draggable={false}
+                fetchPriority={i === 0 ? "high" : "low"}
+                alt={
+                  src === photo
+                    ? "Фото моей BMW"
+                    : src === front
+                      ? "BMW F20 спереди"
+                      : "BMW F20 сзади"
+                }
+              />
+              {src === front ? (
+                <svg
+                  viewBox="0 0 1536 1024"
+                  className="lamp"
+                  aria-hidden="true"
                 >
-                  <use href="#dr" strokeWidth="14" className="lampBlur" />
-                  <use href="#dr" strokeWidth="9" />
-                  <use href="#dr" stroke="#ffffab" strokeWidth="4" />
-                </g>
-              </svg>
-            ) : src === rear ? (
-              <svg
-                viewBox="0 0 1536 1024"
-                className="lamp tail"
-                aria-hidden="true"
-              >
-                <defs>
-                  <radialGradient id="ruby">
-                    <stop stopColor="#ff1000" stopOpacity=".7" />
-                    <stop offset="1" stopColor="red" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <g fill="url(#ruby)">
-                  <ellipse cx="989" cy="515" rx="215" ry="98" />
-                  <ellipse cx="1408" cy="511" rx="117" ry="80" />
-                  <ellipse cx="1133" cy="974" rx="236" ry="101" opacity=".44" />
-                </g>
-                <g fill="none" stroke="#f30c02">
-                  <use href="#tl" strokeWidth="19" className="lampBlur" />
-                  <use href="#tl" strokeWidth="8" />
-                  <use href="#tl" stroke="#ffb29c" strokeWidth="3" />
-                </g>
-              </svg>
-            ) : null}
-          </div>
-        ))}
+                  <defs>
+                    <radialGradient id="light">
+                      <stop stopColor="#ffcf07" stopOpacity=".85" />
+                      <stop offset="1" stopColor="#ffb400" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <g fill="url(#light)">
+                    <ellipse cx="494" cy="588" rx="194" ry="99" opacity=".53" />
+                    <ellipse cx="118" cy="587" rx="74" ry="58" opacity=".6" />
+                    <ellipse cx="337" cy="986" rx="210" ry="88" opacity=".37" />
+                    <ellipse cx="48" cy="874" rx="80" ry="33" opacity=".4" />
+                  </g>
+                  <g
+                    fill="none"
+                    stroke="#ffe028"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <use href="#dr" strokeWidth="14" className="lampBlur" />
+                    <use href="#dr" strokeWidth="9" />
+                    <use href="#dr" stroke="#ffffab" strokeWidth="4" />
+                  </g>
+                </svg>
+              ) : src === rear ? (
+                <svg
+                  viewBox="0 0 1536 1024"
+                  className="lamp tail"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <radialGradient id="ruby">
+                      <stop stopColor="#ff1000" stopOpacity=".7" />
+                      <stop offset="1" stopColor="red" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <g fill="url(#ruby)">
+                    <ellipse cx="989" cy="515" rx="215" ry="98" />
+                    <ellipse cx="1408" cy="511" rx="117" ry="80" />
+                    <ellipse
+                      cx="1133"
+                      cy="974"
+                      rx="236"
+                      ry="101"
+                      opacity=".44"
+                    />
+                  </g>
+                  <g fill="none" stroke="#f30c02">
+                    <use href="#tl" strokeWidth="19" className="lampBlur" />
+                    <use href="#tl" strokeWidth="8" />
+                    <use href="#tl" stroke="#ffb29c" strokeWidth="3" />
+                  </g>
+                </svg>
+              ) : null}
+            </div>
+          ))}
+        </div>
         {!personal && (
           <h1 aria-label="BMW 1 Series F20">
             <span>BMW 1 SERIES</span>
@@ -222,9 +239,17 @@ export function Studio({
         ref={modal}
         aria-label="BMW F20"
         className="cinema"
-        onClose={() => zoom(false)}
+        onCancel={(e) => {
+          e.preventDefault();
+          expand();
+        }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) modal.current?.close();
+          // A swipe starting at the previous photo bounds can hit the moving backdrop.
+          if (
+            e.target === e.currentTarget &&
+            !studio.current?.getAnimations().length
+          )
+            expand();
         }}
       >
         {full && stage}

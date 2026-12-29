@@ -185,11 +185,31 @@ async function check() {
       "photo",
     );
 
+    // A short drag follows the pointer, then returns to the same photo.
+    const hero = await p.locator(".stage .car").boundingBox();
+    const x = hero.x + hero.width / 2,
+      y = hero.y + hero.height / 2;
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x - 20, y);
+    await p.waitForFunction(() =>
+      document.querySelector(".slides")?.style.transform.includes("translateX"),
+    );
+    await p.mouse.up();
+    assert.match(
+      await p.getAttribute(".shot[aria-hidden=false] img", "src"),
+      /eclipse-front/,
+    );
+    assert.equal(await p.getAttribute(".headlights", "aria-pressed"), "true");
     await click(".headlights");
     assert.equal(await p.getAttribute(".headlights", "aria-pressed"), "false");
     await click(".headlights");
     await click(".expand");
     await p.waitForSelector(".cinema[open] .car");
+    // Use the final zoomed bounds for the mouse gesture.
+    await p.locator(".cinema .studio").evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((anim) => anim.finished));
+    });
     const car = await p.locator(".cinema .car").boundingBox();
     await p.mouse.move(car.x + car.width * 0.75, car.y + car.height / 2);
     await p.mouse.down();
@@ -680,9 +700,49 @@ async function check() {
     assert.equal(await field("sum").inputValue(), "815.00");
     await closePanel();
     assert.equal(record.payload.fuelSource.mode, "manual");
+    // Mileage changes affect the displayed wheels but never count as a second write.
+    const writesBefore = writes;
+    await click(".mileage");
+    await fill("km", "143218");
+    await save();
+    assert.equal(writes, writesBefore + 1);
+    assert.equal(await p.locator(".odometer").textContent(), "143\u00a0218");
+    assert.equal(await p.locator(".toast").count(), 1);
+    await gotoTab("Финансы");
+    await p.waitForSelector(".page2[data-enter=next]");
+    await gotoTab("Обзор");
+    await p.waitForSelector(".page0[data-enter=back]");
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.reload();
+    await p.waitForSelector(".page0");
+    await click(".angles");
+    assert.match(
+      await p.getAttribute(".shot[aria-hidden=false] img", "src"),
+      /eclipse-rear/,
+    );
+    assert.equal(
+      await p.locator(".slides").evaluate((el) => el.getAnimations().length),
+      0,
+    );
+    await click(".fillFuel");
+    await p.locator(".fuelGrades button").last().click();
+    assert.equal(
+      await p.locator(".fuelGrades button[aria-pressed=true]").innerText(),
+      "100",
+    );
+    assert.equal(
+      await p
+        .locator(".fuelGrades")
+        .evaluate((el) => el.scrollWidth > el.clientWidth + 1),
+      false,
+    );
+    await closePanel();
+    await p.waitForSelector("article", { state: "detached" });
+    assert.equal(writes, writesBefore + 1);
+
     assert.deepEqual(errors, []);
     console.log(
-      "PASS Rosneft prices, station settings, manual, offline, Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
+      "PASS photo drag, navigation, odometer, reduced motion, Rosneft prices, station settings, manual, offline, Eclipse controls, all tabs, session, zero startup writes, JSON backup, fuel, private files, multi-select, downloads, link retention, CSV, revision conflict, single gallery, cover selection",
     );
   } finally {
     await browser.close();

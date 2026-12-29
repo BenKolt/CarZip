@@ -10,11 +10,7 @@ import { useGarage } from "./useGarage";
 export function useCarZip() {
   const [notice, notify] = useState(0),
     [changesVersion, refreshChanges] = useState(0);
-  useEffect(() => {
-    if (!notice) return;
-    const t = setTimeout(() => notify(0), 2100);
-    return () => clearTimeout(t);
-  }, [notice]);
+
   const [cover, setCover] = useState(
     () => localStorage.getItem("carzip-cover") === "photo",
   );
@@ -31,6 +27,12 @@ export function useCarZip() {
     [filter, choose] = useState("Все"),
     [period, range] = useState(0),
     [photo, pick] = useState(0);
+  useEffect(() => {
+    if (!notice) return;
+    if (popup) return notify(0);
+    const t = setTimeout(() => notify(0), 2100);
+    return () => clearTimeout(t);
+  }, [notice, popup]);
   useEffect(() => {
     if (!popup) return;
     const style = document.body.style,
